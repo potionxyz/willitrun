@@ -11,6 +11,7 @@
 ## Features
 
 - Image (SDXL, FLUX.1, FLUX.2 [dev] and [klein], SD 3.5, Z-Image Turbo, Qwen-Image 2.1), video (Wan 2.1, Wan 2.2 14B and 5B, HunyuanVideo, HunyuanVideo 1.5) and LLM (Llama, Qwen) models
+- 26 GPUs: 8–32 GB GeForce cards from the RTX 30, 40 and 50 series, plus rental cards from the L4 and A40 up to the H200 and RTX PRO 6000 (96 GB)
 - FP16/BF16, FP8, Q8 and Q4 precision, with a separate setting for the text encoder
 - Resolution and frame count for image/video; context length for LLMs
 - A VRAM bar that shows where the memory goes: weights, text encoders, VAE, activations / KV cache, overhead

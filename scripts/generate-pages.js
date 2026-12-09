@@ -611,7 +611,7 @@ function gpusIndex() {
   const sorted = [...gpus].sort((a, b) => a.vram_gb - b.vram_gb);
   return page({
     path,
-    title: "Which AI models can my GPU run? RTX 3060 to H100 | willitrun",
+    title: "Which AI models can my GPU run? RTX 4060 to H200 | willitrun",
     description: "See which image, video and LLM models fit on the RTX 3060, 4060 Ti, 4070, 4080, 3090, 4090, 5090, L4, A6000, L40S, A100 and H100, with rental prices.",
     crumbs: [
       ["Home", ""],
