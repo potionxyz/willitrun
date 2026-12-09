@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>willitrun: will this AI model run on my GPU?</title>
+  <meta name="description" content="Estimate VRAM, speed and rental cost for image, video and LLM models on consumer and cloud GPUs.">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <div>
+        <h1>willitrun</h1>
+        <p class="tagline">Will this AI model run on my GPU? Estimates for image, video and LLM models.</p>
+      </div>
+      <button id="theme-toggle" class="icon-button" type="button" aria-label="Toggle dark mode">◐</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <noscript><p class="notice">This tool needs JavaScript to run the calculations.</p></noscript>
+    <p id="load-error" class="notice error" hidden></p>
+
+    <section class="card" aria-labelledby="setup-heading">
+      <h2 id="setup-heading">Setup</h2>
+      <form id="setup" class="grid-form">
+        <label>Model
+          <select id="model"></select>
+        </label>
+        <label>Precision
+          <select id="precision">
+            <option value="fp16">FP16 / BF16</option>
+            <option value="fp8">FP8</option>
+            <option value="q8">Q8 (GGUF)</option>
+            <option value="q4">Q4 (GGUF)</option>
+          </select>
+        </label>
+        <label>GPU
+          <select id="gpu"></select>
+        </label>
+
+        <!-- Shown only for image and video models -->
+        <fieldset id="diffusion-settings" class="sub-grid">
+          <legend>Workload</legend>
+          <label>Width <input id="width" type="number" min="256" max="4096" step="16" inputmode="numeric"></label>
+          <label>Height <input id="height" type="number" min="256" max="4096" step="16" inputmode="numeric"></label>
+          <label id="frames-label">Frames <input id="frames" type="number" min="1" max="257" step="4" inputmode="numeric"></label>
+          <label>Text encoder precision
+            <select id="encoder-precision">
+              <option value="default">Model default</option>
+              <option value="fp16">FP16 / BF16</option>
+              <option value="fp8">FP8</option>
+              <option value="q8">Q8 (GGUF)</option>
+              <option value="q4">Q4 (GGUF)</option>
+            </select>
+          </label>
+          <label class="checkbox">
+            <input id="unload-encoder" type="checkbox">
+            Unload text encoder before generating
+            <span class="hint">ComfyUI does this automatically when VRAM is short. Off = more cautious estimate.</span>
+          </label>
+        </fieldset>
+
+        <!-- Shown only for LLMs -->
+        <fieldset id="llm-settings" class="sub-grid">
+          <legend>Workload</legend>
+          <label>Context length (tokens)
+            <select id="context"></select>
+          </label>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="result-heading" aria-live="polite">
+      <h2 id="result-heading" class="visually-hidden">Result</h2>
+      <div class="verdict-row">
+        <span id="verdict" class="verdict"></span>
+        <span id="verdict-detail" class="verdict-detail"></span>
+      </div>
+      <p id="offload-note" class="notice" hidden></p>
+
+      <div class="bar-wrap">
+        <div id="bar" class="bar" role="img"></div>
+        <div id="bar-capacity" class="bar-capacity"></div>
+      </div>
+      <ul id="breakdown" class="breakdown"></ul>
+
+      <div class="stats">
+        <div class="stat">
+          <h3>Speed <span class="approx">rough estimate</span></h3>
+          <p id="speed"></p>
+          <p id="speed-detail" class="muted small"></p>
+        </div>
+        <div class="stat">
+          <h3>Rental cost</h3>
+          <p id="price"></p>
+          <p id="price-detail" class="muted small"></p>
+        </div>
+      </div>
+      <p id="data-warning" class="muted small" hidden></p>
+    </section>
+
+    <section class="card" aria-labelledby="compare-heading">
+      <div class="table-header">
+        <h2 id="compare-heading">All GPUs for this setup</h2>
+        <label class="inline">Sort by
+          <select id="sort">
+            <option value="headroom">VRAM headroom</option>
+            <option value="speed">Speed</option>
+            <option value="price">Cheapest rental</option>
+          </select>
+        </label>
+      </div>
+      <label class="checkbox inline">
+        <input id="show-all" type="checkbox"> Include GPUs where it won't fit
+      </label>
+      <div class="table-scroll">
+        <table id="compare">
+          <thead>
+            <tr><th>GPU</th><th>VRAM</th><th>Headroom</th><th>Verdict</th><th>Speed</th><th>$/hour</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card disclaimer">
+      <h2>How accurate is this?</h2>
+      <p>These are <strong>estimates, not guarantees</strong>. Weight sizes are reliable. Activation memory for image and video models is a rough rule of thumb and can be off by ±50%. Real usage also depends on your software (ComfyUI, diffusers, llama.cpp…), attention kernels, tiled VAE decoding, batch size and drivers. Speed is a relative guide only. Prices change often, so check the provider before renting.</p>
+      <p>See the <a href="https://github.com/potionxyz/willitrun#how-the-estimate-works">README</a> for the exact formulas. Spotted a wrong number? <a href="https://github.com/potionxyz/willitrun/blob/main/CONTRIBUTING.md">Send a fix</a>.</p>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <p>Open source (MIT) · <a href="https://github.com/potionxyz/willitrun">GitHub</a></p>
+  </footer>
+</body>
+</html>

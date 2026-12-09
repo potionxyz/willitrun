@@ -1,0 +1,72 @@
+# Contributing
+
+Thanks for helping! The most useful contributions are **data**: new models, new GPUs, corrected numbers and updated prices. You don't need to touch any code for those.
+
+## The golden rule: no made-up numbers
+
+Every number needs a source. If you're not sure about a value, you can still add it, but set `"verified": false` and explain in `notes` which values are uncertain. An honest "unverified" is much better than a confident wrong number.
+
+## What counts as a source
+
+**Good (primary) sources**
+- Model `config.json` files on Hugging Face (layers, heads, hidden size)
+- Official model cards, papers (arXiv) and the developer's GitHub README
+- Manufacturer spec sheets and datasheets (NVIDIA, AMD), and architecture whitepapers
+- The provider's own pricing page, for rental prices
+
+**Okay as a fallback (mark `verified: false`)**
+- Well-known third-party spec databases (e.g. TechPowerUp)
+- File sizes of official weight files (size ÷ bytes per parameter gives a parameter count)
+
+**Not good enough on their own**
+- Forum posts, Reddit, blog posts or AI chatbot answers
+
+## Adding a model (`data/models.json`)
+
+Copy a similar entry and change it.
+
+| Field | Meaning |
+|---|---|
+| `id` | Unique, lowercase, hyphens (e.g. `wan21-t2v-14b`) |
+| `name` | Display name |
+| `type` | `image`, `video` or `llm` |
+| `params_b` | Main model parameters in billions |
+| `components` | Extra parts: `name`, `role` (`text_encoder`, `vae` or `other`), `params_b`, `default_precision` (`fp16`, `fp8`, `q8`, `q4`) |
+| `diffusion` | Image/video only: `hidden_size`, `vae_downscale` (usually 8), `patch_size` (usually 2), `temporal_compression` (video, usually 4, else `null`), `default_resolution` `[w, h]`, `default_frames` (video) |
+| `llm` | LLM only: `layers`, `kv_heads`, `head_dim`, `max_context`, `default_context` |
+| `source` | Link to where the numbers came from |
+| `verified` | `true` only if every number was checked against the source |
+| `notes` | Which values are unverified, and anything unusual |
+
+Where to find LLM values in `config.json`:
+- `layers` = `num_hidden_layers`
+- `kv_heads` = `num_key_value_heads` (if missing, use `num_attention_heads`)
+- `head_dim` = `head_dim` (if missing, `hidden_size / num_attention_heads`)
+
+## Adding a GPU (`data/gpus.json`)
+
+| Field | Meaning |
+|---|---|
+| `id`, `name` | Unique id and display name |
+| `vram_gb` | VRAM as advertised |
+| `bandwidth_gbps` | Memory bandwidth in GB/s |
+| `fp16_tflops` | Dense FP16/BF16 tensor TFLOPS **with FP32 accumulate, without sparsity**. Spec sheets often quote the sparse figure, which is 2× too high. GeForce cards run FP32 accumulate at half the FP16-accumulate rate. |
+| `prices` | One object per provider (`runpod`, `vastai`): `usd_per_hour` (or `null` if not offered), `tier` (optional), `source`, `checked` (`YYYY-MM-DD`), `verified` |
+| `source`, `verified`, `notes` | As for models |
+
+## Updating prices
+
+Prices go out of date quickly, so updates are always welcome. Change `usd_per_hour`, set `checked` to today's date, and set `verified` to `true` if you read the price yourself on the provider's page. Use the on-demand price for a single GPU.
+
+## Before opening a pull request
+
+```bash
+node --test                    # runs the maths tests and checks the data files
+python3 -m http.server 8000    # then open http://localhost:8000 and try your entry
+```
+
+Say in the pull request description where your numbers came from.
+
+## Code changes
+
+Code changes are welcome too. Please keep it dependency-free with no build step, keep the maths in `src/estimate.js` (pure functions), and add a test for any formula you change. If you're changing an approximation constant, include the real-world measurements you calibrated it against.

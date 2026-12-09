@@ -1,0 +1,220 @@
+/* ---------- Theme colours ----------
+   Light is the default; dark applies when the OS prefers it, unless the user
+   picked a theme with the toggle (stored as data-theme on <html>). */
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --text: #1b1f24;
+  --muted: #5b6470;
+  --border: #dde1e6;
+  --accent: #2f6fde;
+  --fits: #1e8e4e;
+  --tight: #b7791f;
+  --wont: #c53030;
+  --seg-weights: #2f6fde;
+  --seg-component: #7c5cd6;
+  --seg-activations: #d9822b;
+  --seg-overhead: #8a94a3;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #111418;
+  --card: #1a1f25;
+  --text: #e6e9ed;
+  --muted: #9aa4b1;
+  --border: #2c333c;
+  --accent: #6b9cf0;
+  --fits: #48bb78;
+  --tight: #ecc94b;
+  --wont: #f56565;
+  --seg-weights: #5b8def;
+  --seg-component: #9f86e8;
+  --seg-activations: #eb9a4b;
+  --seg-overhead: #6b7584;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111418;
+    --card: #1a1f25;
+    --text: #e6e9ed;
+    --muted: #9aa4b1;
+    --border: #2c333c;
+    --accent: #6b9cf0;
+    --fits: #48bb78;
+    --tight: #ecc94b;
+    --wont: #f56565;
+    --seg-weights: #5b8def;
+    --seg-component: #9f86e8;
+    --seg-activations: #eb9a4b;
+    --seg-overhead: #6b7584;
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+
+/* Our display rules (e.g. label { display: flex }) would otherwise override
+   the browser's built-in "hidden attribute = display: none". */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+a { color: var(--accent); }
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 1rem; }
+
+h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.02em; }
+h2 { margin: 0 0 1rem; font-size: 1.15rem; }
+h3 { margin: 0 0 0.25rem; font-size: 0.95rem; }
+
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- Header / footer ---------- */
+.site-header { padding: 1.5rem 0 1rem; }
+.header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.tagline { margin: 0.25rem 0 0; color: var(--muted); }
+.site-footer { padding: 1rem; color: var(--muted); font-size: 0.85rem; text-align: center; }
+
+.icon-button {
+  background: var(--card); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px;
+  font-size: 1.2rem; width: 2.5rem; height: 2.5rem; cursor: pointer;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+/* ---------- Form ---------- */
+.grid-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; }
+
+select, input[type="number"] {
+  font: inherit; font-weight: 400;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg); color: var(--text);
+  min-height: 2.6rem; /* comfortable tap target on mobile */
+}
+
+fieldset.sub-grid {
+  grid-column: 1 / -1;
+  border: 1px dashed var(--border); border-radius: 10px;
+  padding: 0.75rem 1rem 1rem; margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem 1rem;
+}
+legend { padding: 0 0.4rem; color: var(--muted); font-size: 0.85rem; }
+
+label.checkbox {
+  flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+  grid-column: 1 / -1; font-weight: 400;
+}
+label.checkbox input { width: 1.1rem; height: 1.1rem; }
+.hint { flex-basis: 100%; color: var(--muted); font-size: 0.8rem; padding-left: 1.6rem; }
+label.inline { flex-direction: row; align-items: center; gap: 0.5rem; }
+
+/* ---------- Verdict ---------- */
+.verdict-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem; margin-bottom: 1rem; }
+.verdict {
+  font-weight: 700; font-size: 1.3rem;
+  padding: 0.2rem 0.8rem; border-radius: 999px;
+  color: #fff;
+}
+.verdict.fits { background: var(--fits); }
+.verdict.tight { background: var(--tight); color: #1b1f24; }
+.verdict.wont-fit { background: var(--wont); }
+.verdict-detail { color: var(--muted); }
+
+.notice {
+  border-left: 4px solid var(--tight);
+  background: color-mix(in srgb, var(--tight) 12%, transparent);
+  padding: 0.6rem 0.8rem; border-radius: 6px; margin: 0 0 1rem;
+}
+.notice.error { border-color: var(--wont); background: color-mix(in srgb, var(--wont) 12%, transparent); }
+
+/* ---------- VRAM bar ----------
+   The bar's full width represents max(needed, available). Segments are sized
+   as a percentage of that, and a vertical line marks the GPU's capacity. */
+.bar-wrap { position: relative; margin-bottom: 0.75rem; }
+.bar {
+  display: flex; height: 28px; border-radius: 8px; overflow: hidden;
+  background: var(--bg); border: 1px solid var(--border);
+}
+.segment { height: 100%; min-width: 2px; }
+.segment.weights { background: var(--seg-weights); }
+.segment.component { background: var(--seg-component); }
+.segment.activations { background: var(--seg-activations); }
+.segment.overhead { background: var(--seg-overhead); }
+.bar-capacity {
+  position: absolute; top: -4px; bottom: -4px; width: 3px;
+  background: var(--text); border-radius: 2px;
+}
+.bar-capacity::after {
+  content: attr(data-label);
+  position: absolute; top: 100%; transform: translateX(-50%);
+  font-size: 0.75rem; color: var(--muted); white-space: nowrap; margin-top: 2px;
+}
+
+.breakdown { list-style: none; padding: 0; margin: 1.5rem 0 1rem; display: grid; gap: 0.3rem; }
+.breakdown li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+.breakdown li .gb { margin-left: auto; font-variant-numeric: tabular-nums; }
+.breakdown li.not-counted { color: var(--muted); text-decoration: line-through; }
+.swatch { width: 0.8rem; height: 0.8rem; border-radius: 3px; flex-shrink: 0; }
+.swatch.weights { background: var(--seg-weights); }
+.swatch.component { background: var(--seg-component); }
+.swatch.activations { background: var(--seg-activations); }
+.swatch.overhead { background: var(--seg-overhead); }
+.breakdown li.total { font-weight: 600; border-top: 1px solid var(--border); padding-top: 0.3rem; }
+
+/* ---------- Stats ---------- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+.stat p { margin: 0.2rem 0; }
+.approx {
+  font-weight: 400; font-size: 0.75rem; color: var(--muted);
+  border: 1px solid var(--border); border-radius: 999px; padding: 0 0.4rem; margin-left: 0.3rem;
+}
+.rating { letter-spacing: 0.1em; color: var(--accent); }
+
+/* ---------- Comparison table ---------- */
+.table-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.table-header h2 { margin: 0; }
+.table-scroll { overflow-x: auto; margin-top: 0.75rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; }
+td.num { font-variant-numeric: tabular-nums; }
+tr.selected { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+tr.clickable { cursor: pointer; }
+.pill { font-size: 0.8rem; font-weight: 600; }
+.pill.fits { color: var(--fits); }
+.pill.tight { color: var(--tight); }
+.pill.wont-fit { color: var(--wont); }
+
+.disclaimer p { margin: 0 0 0.6rem; }
