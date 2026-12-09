@@ -229,3 +229,12 @@ tr.clickable { cursor: pointer; }
 .faq summary { cursor: pointer; list-style-position: outside; margin-left: 1rem; }
 .faq summary h3 { display: inline; font-size: 1rem; font-weight: 600; }
 .faq details p { margin: 0.5rem 0 0.2rem 1rem; }
+
+/* ---------- Generated pages (models/, gpus/, can-i-run/) ---------- */
+.brand a { color: inherit; text-decoration: none; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.25rem 0; font-size: 0.95rem; }
+.crumbs { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.answer { font-size: 1.05rem; }
+.link-list { padding-left: 1.1rem; }
+.link-list li { margin-bottom: 0.3rem; }
+.pill-link { text-decoration: none; }

@@ -17,7 +17,8 @@
 - Rental prices from RunPod and Vast.ai, averaged, each with a "last checked" date
 - A table of every GPU that can run your setup, sortable by headroom, speed or price
 - Shareable links (your settings are saved in the URL), dark mode, works on mobile
-- No framework, no backend, no build step
+- A static page for every model, every GPU and every model + GPU pair (e.g. [Can I run FLUX.1 on an RTX 4070?](https://potionxyz.github.io/willitrun/can-i-run/flux1-dev/rtx-4070/)), generated from the data
+- No framework, no backend; the calculator itself needs no build step
 
 ## Why I built this
 
@@ -34,6 +35,28 @@ python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
+That serves the calculator. To also preview the generated model/GPU pages:
+
+```bash
+node scripts/generate-pages.js          # writes everything to _site/
+python3 -m http.server 8000 -d _site
+```
+
+## Deployment
+
+Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). It runs the tests, generates the pages and publishes `_site/` to GitHub Pages. If a test fails, nothing is deployed. You never need to run the generator by hand or commit its output (`_site/` is git-ignored).
+
+### Why generate pages?
+
+People search for exact questions like *"can I run Wan 2.1 on an RTX 3060"* or *"FLUX VRAM requirements"*. A calculator that fills itself in with JavaScript can't answer those in a way search engines can read. So [`scripts/generate-pages.js`](scripts/generate-pages.js) writes a plain HTML page for each question, using the same `estimate.js` maths:
+
+- `/models/<model>/`: VRAM by precision, and which GPUs can run it
+- `/gpus/<gpu>/`: which models fit, plus rental prices
+- `/can-i-run/<model>/<gpu>/`: a direct answer, a breakdown, speed, price and alternatives
+- `/sitemap.xml`: every URL, for search engines
+
+The pages assume each model's default resolution, frame count or context length, with text encoders at the same precision as the model and unloaded before generating. Each page links into the calculator with those settings pre-filled.
+
 ## Running the tests
 
 Needs Node.js 18 or newer. There are no dependencies to install.
@@ -42,7 +65,7 @@ Needs Node.js 18 or newer. There are no dependencies to install.
 node --test
 ```
 
-`tests/estimate.test.js` checks the maths against hand-calculated cases. `tests/data.test.js` checks that every entry in `data/*.json` has the fields it needs.
+`tests/estimate.test.js` checks the maths against hand-calculated cases. `tests/data.test.js` checks that every entry in `data/*.json` has the fields it needs and that links in `index.html` point at real models and GPUs. `tests/pages.test.js` runs the page generator and checks every page and the sitemap.
 
 ## How the estimate works
 
@@ -150,7 +173,9 @@ src/estimate.js       all the maths (pure functions, no DOM)
 src/app.js            UI: reads the form, calls estimate.js, draws results
 data/models.json      model data
 data/gpus.json        GPU specs and rental prices
+scripts/generate-pages.js   builds the static model/GPU pages + sitemap
 tests/                node --test suites
+.github/workflows/    deploy (test → generate → publish) and PR tests
 ```
 
 ## Licence

@@ -49,6 +49,7 @@
     <div class="wrap header-row">
       <div>
         <p class="brand">willitrun</p>
+        <nav class="site-nav" aria-label="Main"><a href="./" aria-current="page">Calculator</a><a href="models/">Models</a><a href="gpus/">GPUs</a></nav>
         <h1>Will this AI model run on my GPU?</h1>
         <p class="tagline">A VRAM calculator for image, video and LLM models, with GPU rental prices.</p>
       </div>
@@ -211,6 +212,11 @@
         <summary><h3>Is it cheaper to rent a GPU?</h3></summary>
         <p>For occasional heavy jobs, often yes. An RTX 4090 rents for roughly $0.40–0.90 per hour, and an 80 GB A100 for about $1–2.20 per hour (prices as of December 2026; they change often). The comparison table above sorts every GPU that fits your setup by price.</p>
       </details>
+    </section>
+
+    <section class="card prose" aria-labelledby="browse-heading">
+      <h2 id="browse-heading">Browse by model or GPU</h2>
+      <p>See <a href="models/">VRAM requirements for every model</a> at FP16, FP8, Q8 and Q4, or <a href="gpus/">what each GPU can run</a>, from the RTX 3060 to the H100. For example: <a href="can-i-run/flux1-dev/rtx-4070/">Can I run FLUX.1 on an RTX 4070?</a> · <a href="can-i-run/wan21-t2v-14b/rtx-4090/">Can I run Wan 2.1 on an RTX 4090?</a> · <a href="can-i-run/llama33-70b/rtx-5090/">Can I run Llama 3.3 70B on an RTX 5090?</a></p>
     </section>
 
     <section class="card disclaimer">

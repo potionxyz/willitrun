@@ -79,4 +79,8 @@ test("links in index.html only use model and GPU ids that exist", () => {
   for (const [, id] of html.matchAll(/[?&](?:amp;)?gpu=([\w-]+)/g)) {
     assert.ok(gpus.some((g) => g.id === id), `index.html links to unknown GPU "${id}"`);
   }
+  // Links to generated pages, e.g. can-i-run/flux1-dev/rtx-4070/
+  for (const [, m, g] of html.matchAll(/can-i-run\/([\w-]+)\/([\w-]+)\//g)) {
+    assert.ok(models.some((x) => x.id === m) && gpus.some((x) => x.id === g), `index.html links to unknown page can-i-run/${m}/${g}/`);
+  }
 });

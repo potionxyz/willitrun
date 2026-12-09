@@ -64,11 +64,13 @@ Prices go out of date quickly, so updates are always welcome. Change `usd_per_ho
 ## Before opening a pull request
 
 ```bash
-node --test                    # runs the maths tests and checks the data files
+node --test                    # maths tests, data checks, and a full page-generation run
 python3 -m http.server 8000    # then open http://localhost:8000 and try your entry
 ```
 
 Say in the pull request description where your numbers came from.
+
+You don't need to touch the generated pages. When your change is merged, GitHub Actions rebuilds `/models/`, `/gpus/` and `/can-i-run/` from the data automatically. To preview them locally, run `node scripts/generate-pages.js`, then `python3 -m http.server 8000 -d _site`.
 
 ## Code changes
 
