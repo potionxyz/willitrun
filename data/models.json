@@ -2,92 +2,92 @@
   "_schema": {
     "type": "image | video | llm",
     "params_b": "Main model parameters, in billions",
-    "components": "Extra parts loaded alongside the main model. role is text_encoder (precision can be overridden in the UI), vae, or other",
+    "components": "Extra parts loaded alongside the main model. role is text_encoder (precision can be overridden in the UI), vae, or other. default_precision follows ComfyUI's official example workflow where one exists.",
     "diffusion": "Image/video only. hidden_size = transformer width; vae_downscale = VAE spatial compression; patch_size = latent pixels per token side; temporal_compression = VAE frame compression (video only)",
     "llm": "LLM only. layers, kv_heads, head_dim (for the KV cache), max_context",
-    "verified": "true only if every number was checked against the linked source",
-    "notes": "Which values are unverified and why"
+    "verified": "true only if every number was checked against a primary source",
+    "notes": "Where each value came from, and which are unverified. 'File size' means: size of the official weight file / bytes per parameter of its stored precision."
   },
   "models": [
     {
       "id": "sdxl",
       "name": "Stable Diffusion XL 1.0",
       "type": "image",
-      "params_b": 2.6,
+      "params_b": 2.567,
       "components": [
         { "name": "CLIP ViT-L text encoder", "role": "text_encoder", "params_b": 0.123, "default_precision": "fp16" },
-        { "name": "OpenCLIP ViT-bigG text encoder", "role": "text_encoder", "params_b": 0.694, "default_precision": "fp16" },
+        { "name": "OpenCLIP ViT-bigG text encoder", "role": "text_encoder", "params_b": 0.695, "default_precision": "fp16" },
         { "name": "VAE", "role": "vae", "params_b": 0.084, "default_precision": "fp16" }
       ],
       "diffusion": { "hidden_size": 1280, "vae_downscale": 8, "patch_size": 2, "temporal_compression": null, "default_resolution": [1024, 1024] },
       "llm": null,
-      "source": "https://arxiv.org/abs/2307.01952",
-      "verified": false,
-      "notes": "UNet 2.6B and text encoders 817M total are verified (paper, Table 1). The split between the two encoders (123M / 694M) and VAE size are unverified. SDXL is a UNet, not a transformer, so hidden_size 1280 / patch_size 2 is an approximation chosen to give a sensible activation estimate."
+      "source": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0",
+      "verified": true,
+      "notes": "UNet 2.567B from Hugging Face's safetensors parameter count (paper: 2.6B). Text encoders from fp16 file sizes (0.246 GB and 1.389 GB), which add up to the paper's 817M. VAE from fp16 file size (0.167 GB). SDXL is a UNet, not a transformer, so hidden_size 1280 / patch_size 2 is a modelling approximation for the activation estimate, not a spec."
     },
     {
       "id": "flux1-dev",
       "name": "FLUX.1 [dev]",
       "type": "image",
-      "params_b": 12,
+      "params_b": 11.9,
       "components": [
-        { "name": "T5-XXL text encoder", "role": "text_encoder", "params_b": 4.76, "default_precision": "fp16" },
+        { "name": "T5-XXL text encoder", "role": "text_encoder", "params_b": 4.89, "default_precision": "fp16" },
         { "name": "CLIP ViT-L text encoder", "role": "text_encoder", "params_b": 0.123, "default_precision": "fp16" },
         { "name": "VAE", "role": "vae", "params_b": 0.084, "default_precision": "fp16" }
       ],
       "diffusion": { "hidden_size": 3072, "vae_downscale": 8, "patch_size": 2, "temporal_compression": null, "default_resolution": [1024, 1024] },
       "llm": null,
-      "source": "https://huggingface.co/black-forest-labs/FLUX.1-dev",
-      "verified": false,
-      "notes": "12B is verified (model card). Transformer config is gated, so hidden_size 3072, patch_size 2 and VAE 8× are unverified. Text encoder sizes (T5-XXL encoder 4.76B, CLIP-L text 123M) are unverified."
+      "source": "https://github.com/black-forest-labs/flux/blob/main/src/flux/util.py",
+      "verified": true,
+      "notes": "11.90B from Hugging Face's safetensors parameter count for black-forest-labs/FLUX.1-dev. hidden_size 3072 from the official flux repo (util.py); in_channels 64 = 16 latent channels x 2x2 patch, so patch_size 2. T5-XXL (4.89B) and CLIP-L (0.123B) from file sizes in comfyanonymous/flux_text_encoders (t5xxl_fp16 9.79 GB, clip_l 0.246 GB). VAE from file size (0.168 GB, BF16)."
     },
     {
       "id": "sd35-large",
       "name": "Stable Diffusion 3.5 Large",
       "type": "image",
-      "params_b": 8.1,
+      "params_b": 8.146,
       "components": [
-        { "name": "T5-XXL text encoder", "role": "text_encoder", "params_b": 4.76, "default_precision": "fp16" },
-        { "name": "OpenCLIP ViT-bigG text encoder", "role": "text_encoder", "params_b": 0.694, "default_precision": "fp16" },
+        { "name": "T5-XXL text encoder", "role": "text_encoder", "params_b": 4.89, "default_precision": "fp16" },
+        { "name": "OpenCLIP ViT-bigG text encoder", "role": "text_encoder", "params_b": 0.695, "default_precision": "fp16" },
         { "name": "CLIP ViT-L text encoder", "role": "text_encoder", "params_b": 0.123, "default_precision": "fp16" },
         { "name": "VAE", "role": "vae", "params_b": 0.084, "default_precision": "fp16" }
       ],
       "diffusion": { "hidden_size": 2432, "vae_downscale": 8, "patch_size": 2, "temporal_compression": null, "default_resolution": [1024, 1024] },
       "llm": null,
       "source": "https://huggingface.co/stabilityai/stable-diffusion-3.5-large",
-      "verified": false,
-      "notes": "Hugging Face shows '8B params'; 8.1B is unverified. Text encoder choice (T5-XXL, OpenCLIP bigG, CLIP-L) is verified, their sizes are not. Transformer config is gated, so hidden_size 2432 and patch_size 2 are unverified."
+      "verified": true,
+      "notes": "8.146B from Hugging Face's safetensors parameter count. hidden_size 2432 (38 heads x 64) and patch_size 2 from transformer/config.json, read via the ungated mirror adamo1139/stable-diffusion-3.5-large-ungated because the official repo is gated. Text encoders and VAE from file sizes in the official repo's text_encoders/ and vae/ folders."
     },
     {
       "id": "wan21-t2v-14b",
       "name": "Wan 2.1 T2V 14B",
       "type": "video",
-      "params_b": 14,
+      "params_b": 14.29,
       "components": [
-        { "name": "umT5-XXL text encoder", "role": "text_encoder", "params_b": 5.7, "default_precision": "fp16" },
+        { "name": "umT5-XXL text encoder", "role": "text_encoder", "params_b": 5.68, "default_precision": "fp8" },
         { "name": "Wan VAE", "role": "vae", "params_b": 0.127, "default_precision": "fp16" }
       ],
       "diffusion": { "hidden_size": 5120, "vae_downscale": 8, "patch_size": 2, "temporal_compression": 4, "default_resolution": [832, 480], "default_frames": 81 },
       "llm": null,
-      "source": "https://huggingface.co/Wan-AI/Wan2.1-T2V-14B",
-      "verified": false,
-      "notes": "14B and hidden_size 5120 are verified (model card table). VAE compression (8× spatial, 4× temporal), patch size, umT5-XXL encoder size (~5.7B) and VAE size are unverified."
+      "source": "https://github.com/Wan-Video/Wan2.1/blob/main/wan/configs/wan_t2v_14B.py",
+      "verified": true,
+      "notes": "14.29B from Hugging Face's safetensors parameter count. dim 5120, vae_stride (4, 8, 8) and patch_size (1, 2, 2) from the official config file. umT5-XXL from file size (models_t5_umt5-xxl-enc-bf16.pth, 11.36 GB, BF16). VAE from file size (Wan2.1_VAE.pth, 0.508 GB, assumed FP32). Text encoder defaults to FP8 because ComfyUI's official Wan example uses umt5_xxl_fp8_e4m3fn_scaled."
     },
     {
       "id": "hunyuan-video",
       "name": "HunyuanVideo",
       "type": "video",
-      "params_b": 13,
+      "params_b": 12.82,
       "components": [
-        { "name": "LLaVA-Llama-3 8B text encoder", "role": "text_encoder", "params_b": 8.0, "default_precision": "fp8" },
+        { "name": "LLaVA-Llama-3 8B text encoder", "role": "text_encoder", "params_b": 8.03, "default_precision": "fp8" },
         { "name": "CLIP ViT-L text encoder", "role": "text_encoder", "params_b": 0.123, "default_precision": "fp16" },
-        { "name": "Causal 3D VAE", "role": "vae", "params_b": 0.25, "default_precision": "fp16" }
+        { "name": "Causal 3D VAE", "role": "vae", "params_b": 0.246, "default_precision": "fp16" }
       ],
       "diffusion": { "hidden_size": 3072, "vae_downscale": 8, "patch_size": 2, "temporal_compression": 4, "default_resolution": [848, 480], "default_frames": 73 },
       "llm": null,
-      "source": "https://github.com/Tencent/HunyuanVideo",
+      "source": "https://github.com/Tencent/HunyuanVideo/blob/main/hyvideo/modules/models.py",
       "verified": false,
-      "notes": "'Over 13 billion parameters' and VAE compression 4× temporal / 8× spatial are verified (README). hidden_size, patch_size, text encoder identity/size (LLaVA-Llama-3 8B + CLIP-L, as used in ComfyUI) and VAE size are unverified."
+      "notes": "hidden_size 3072 and patch_size [1, 2, 2] from the official models.py. VAE '884' = 4x temporal, 8x8 spatial (README + config.py). Text encoders: an LLM + CLIP-L (config.py); ComfyUI's official example uses llava_llama3_fp8_scaled + clip_l, so FP8 is the default. Partly unverified: the 12.82B is derived from the BF16 checkpoint file size (25.64 GB; the paper says 'over 13B'), the VAE 0.246B from the 0.986 GB checkpoint (assumed FP32), and the text encoder 8.03B assumes the Llama-3-8B language part only (the vision tower is a separate file in ComfyUI)."
     },
     {
       "id": "llama31-8b",
@@ -97,33 +97,33 @@
       "components": [],
       "diffusion": null,
       "llm": { "layers": 32, "kv_heads": 8, "head_dim": 128, "max_context": 131072, "default_context": 8192 },
-      "source": "https://huggingface.co/unsloth/Meta-Llama-3.1-8B-Instruct/raw/main/config.json",
-      "verified": false,
-      "notes": "Architecture verified from config.json (unsloth mirror of the gated Meta repo). The card says '8B'; the exact 8.03B is unverified."
+      "source": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct",
+      "verified": true,
+      "notes": "8.03B from Hugging Face's safetensors parameter count. Architecture from config.json (unsloth mirror of the gated Meta repo)."
     },
     {
       "id": "qwen25-32b",
       "name": "Qwen2.5 32B Instruct",
       "type": "llm",
-      "params_b": 32.5,
+      "params_b": 32.76,
       "components": [],
       "diffusion": null,
       "llm": { "layers": 64, "kv_heads": 8, "head_dim": 128, "max_context": 131072, "default_context": 8192 },
       "source": "https://huggingface.co/Qwen/Qwen2.5-32B-Instruct",
       "verified": true,
-      "notes": "All values verified from config.json and model card. head_dim derived as hidden_size 5120 / 40 heads = 128. 131,072 context needs YaRN; config default is 32,768."
+      "notes": "32.76B from Hugging Face's safetensors parameter count (the model card says 32.5B; we use what's actually in the weight files). Architecture from config.json; head_dim = 5120 / 40 heads = 128. 131,072 context needs YaRN; config default is 32,768."
     },
     {
       "id": "llama33-70b",
       "name": "Llama 3.3 70B Instruct",
       "type": "llm",
-      "params_b": 70.6,
+      "params_b": 70.55,
       "components": [],
       "diffusion": null,
       "llm": { "layers": 80, "kv_heads": 8, "head_dim": 128, "max_context": 131072, "default_context": 8192 },
-      "source": "https://huggingface.co/unsloth/Llama-3.3-70B-Instruct/raw/main/config.json",
-      "verified": false,
-      "notes": "Architecture verified from config.json (unsloth mirror). The card says '70B'; the exact 70.6B is unverified."
+      "source": "https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct",
+      "verified": true,
+      "notes": "70.55B from Hugging Face's safetensors parameter count. Architecture from config.json (unsloth mirror of the gated Meta repo)."
     }
   ]
 }

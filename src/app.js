@@ -278,7 +278,8 @@ function renderPrice(gpu) {
     const name = PROVIDER_NAMES[provider] ?? provider;
     if (p.usd_per_hour === null) return `${name}: not listed`;
     const flag = p.verified ? "" : " (estimate, unverified)";
-    return `${name}: ${fmtUSD(p.usd_per_hour)}${p.tier ? ` ${p.tier}` : ""}${flag}`;
+    const detail = [p.tier, p.basis].filter(Boolean).join(", ");
+    return `${name}: ${fmtUSD(p.usd_per_hour)}${detail ? ` (${detail})` : ""}${flag}`;
   });
   const checked = entries.map(([, p]) => p.checked).sort().at(0);
   $("price-detail").textContent = `${parts.join(" · ")}. Last checked ${checked}. Prices change often.`;

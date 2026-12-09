@@ -3,9 +3,9 @@
     "vram_gb": "Total VRAM in GB as advertised",
     "bandwidth_gbps": "Memory bandwidth in GB/s (used for LLM speed)",
     "fp16_tflops": "Theoretical dense FP16/BF16 tensor TFLOPS with FP32 accumulate, no sparsity (used for image/video speed)",
-    "prices": "On-demand USD per GPU per hour by provider; usd_per_hour null if not offered. The app shows the average of the listed providers.",
+    "prices": "On-demand USD per GPU per hour by provider; usd_per_hour null if not offered. The app shows the average of the listed providers. RunPod = Secure Cloud list price. Vast.ai = median of live single-GPU on-demand offers with the stated VRAM (basis says how many).",
     "verified": "true only if the spec numbers were checked against a primary source",
-    "notes": "Which values are unverified and why"
+    "notes": "Where each value came from, and which are unverified"
   },
   "reference_gpu": "rtx-4070",
   "gpus": [
@@ -17,11 +17,11 @@
       "fp16_tflops": 25.5,
       "prices": {
         "runpod": { "usd_per_hour": null, "source": "https://www.runpod.io/pricing", "checked": "2026-12-09", "verified": true },
-        "vastai": { "usd_per_hour": 0.07, "source": "https://vast.ai/pricing", "checked": "2026-12-09", "verified": false }
+        "vastai": { "usd_per_hour": 0.075, "basis": "median of 52 live offers", "source": "https://console.vast.ai/api/v0/bundles/", "checked": "2026-12-09", "verified": true }
       },
       "source": "https://www.nvidia.com/en-gb/geforce/graphics-cards/30-series/rtx-3060-3060ti/",
       "verified": false,
-      "notes": "Bandwidth and TFLOPS from memory of NVIDIA specs, not checked. RunPod does not list this card. Vast.ai price is an estimate; the price page could not be read."
+      "notes": "UNVERIFIED: bandwidth (360) and TFLOPS (25.5) are not in any NVIDIA whitepaper or page we could read. TFLOPS is calculated as 28 SMs x 1.777 GHz x 1024 FLOP/clk / 2 (FP32 accumulate). RunPod does not offer this card."
     },
     {
       "id": "rtx-4060-ti-16gb",
@@ -31,11 +31,11 @@
       "fp16_tflops": 44.1,
       "prices": {
         "runpod": { "usd_per_hour": null, "source": "https://www.runpod.io/pricing", "checked": "2026-12-09", "verified": true },
-        "vastai": { "usd_per_hour": 0.12, "source": "https://vast.ai/pricing", "checked": "2026-12-09", "verified": false }
+        "vastai": { "usd_per_hour": 0.129, "basis": "median of 25 live offers", "source": "https://console.vast.ai/api/v0/bundles/", "checked": "2026-12-09", "verified": true }
       },
       "source": "https://www.nvidia.com/en-gb/geforce/graphics-cards/40-series/rtx-4060-4060ti/",
       "verified": false,
-      "notes": "Bandwidth and TFLOPS from memory of NVIDIA specs, not checked. RunPod does not list this card. Vast.ai price is an estimate."
+      "notes": "VRAM verified (NVIDIA product page). UNVERIFIED: bandwidth (288) and TFLOPS (44.1); the product page doesn't list them. TFLOPS is calculated as 34 SMs x 2.535 GHz x 1024 FLOP/clk / 2. RunPod does not offer this card."
     },
     {
       "id": "rtx-4070",
@@ -45,39 +45,39 @@
       "fp16_tflops": 58.3,
       "prices": {
         "runpod": { "usd_per_hour": null, "source": "https://www.runpod.io/pricing", "checked": "2026-12-09", "verified": true },
-        "vastai": { "usd_per_hour": 0.12, "source": "https://vast.ai/pricing", "checked": "2026-12-09", "verified": false }
+        "vastai": { "usd_per_hour": 0.129, "basis": "median of 7 live offers", "source": "https://console.vast.ai/api/v0/bundles/", "checked": "2026-12-09", "verified": true }
       },
-      "source": "https://www.nvidia.com/en-gb/geforce/graphics-cards/40-series/rtx-4070-family/",
-      "verified": false,
-      "notes": "Reference card for relative speed. Bandwidth and TFLOPS from memory, not checked. RunPod does not list this card. Vast.ai price is an estimate."
+      "source": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
+      "verified": true,
+      "notes": "Reference card for relative speed. VRAM, bandwidth and FP16 TFLOPS (FP32 accumulate, dense) from Table 6 of the NVIDIA RTX Blackwell whitepaper. RunPod does not offer this card."
     },
     {
       "id": "rtx-4080",
       "name": "RTX 4080 16GB",
       "vram_gb": 16,
-      "bandwidth_gbps": 717,
+      "bandwidth_gbps": 716.8,
       "fp16_tflops": 97.5,
       "prices": {
         "runpod": { "usd_per_hour": null, "source": "https://www.runpod.io/pricing", "checked": "2026-12-09", "verified": true },
-        "vastai": { "usd_per_hour": 0.2, "source": "https://vast.ai/pricing", "checked": "2026-12-09", "verified": false }
+        "vastai": { "usd_per_hour": 0.23, "basis": "median of 10 live offers", "source": "https://console.vast.ai/api/v0/bundles/", "checked": "2026-12-09", "verified": true }
       },
-      "source": "https://www.nvidia.com/en-gb/geforce/graphics-cards/40-series/rtx-4080-family/",
-      "verified": false,
-      "notes": "Bandwidth and TFLOPS from memory, not checked. RunPod does not list this card. Vast.ai price is an estimate."
+      "source": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
+      "verified": true,
+      "notes": "VRAM, bandwidth and FP16 TFLOPS (FP32 accumulate, dense) from the NVIDIA RTX Blackwell whitepaper (RTX 5080 comparison table); bandwidth also in the Ada whitepaper. RunPod does not offer this card."
     },
     {
       "id": "rtx-3090",
       "name": "RTX 3090 24GB",
       "vram_gb": 24,
       "bandwidth_gbps": 936,
-      "fp16_tflops": 71,
+      "fp16_tflops": 71.2,
       "prices": {
         "runpod": { "usd_per_hour": 0.5, "tier": "Secure Cloud", "source": "https://www.runpod.io/pricing", "checked": "2026-12-09", "verified": true },
-        "vastai": { "usd_per_hour": 0.2, "source": "https://vast.ai/pricing", "checked": "2026-12-09", "verified": false }
+        "vastai": { "usd_per_hour": 0.204, "basis": "median of 57 live offers", "source": "https://console.vast.ai/api/v0/bundles/", "checked": "2026-12-09", "verified": true }
       },
-      "source": "https://www.nvidia.com/en-gb/geforce/graphics-cards/30-series/rtx-3090-3090ti/",
-      "verified": false,
-      "notes": "Bandwidth and TFLOPS from memory, not checked. RunPod Community Cloud is $0.22. Vast.ai price is an estimate."
+      "source": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
+      "verified": true,
+      "notes": "VRAM, bandwidth and FP16 TFLOPS (FP32 accumulate, dense) from the NVIDIA RTX Blackwell whitepaper (RTX 5090 comparison table); bandwidth also in the GA102 whitepaper. RunPod Community Cloud is $0.22."
     },
     {
       "id": "rtx-4090",
@@ -87,11 +87,11 @@
       "fp16_tflops": 165.2,
       "prices": {
         "runpod": { "usd_per_hour": 0.89, "tier": "Secure Cloud", "source": "https://www.runpod.io/pricing", "checked": "2026-12-09", "verified": true },
-        "vastai": { "usd_per_hour": 0.35, "source": "https://vast.ai/pricing", "checked": "2026-12-09", "verified": false }
+        "vastai": { "usd_per_hour": 0.429, "basis": "median of 56 live offers", "source": "https://console.vast.ai/api/v0/bundles/", "checked": "2026-12-09", "verified": true }
       },
-      "source": "https://www.nvidia.com/en-gb/geforce/graphics-cards/40-series/rtx-4090/",
-      "verified": false,
-      "notes": "Bandwidth and TFLOPS from memory, not checked. RunPod Community Cloud is $0.34. Vast.ai price is an estimate."
+      "source": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+      "verified": true,
+      "notes": "VRAM, bandwidth and FP16 TFLOPS (FP32 accumulate, dense) from the NVIDIA Ada whitepaper, and match the Blackwell whitepaper. Vast.ai median excludes modified 48 GB cards. RunPod Community Cloud is $0.34."
     },
     {
       "id": "rtx-5090",
@@ -101,11 +101,11 @@
       "fp16_tflops": 209.5,
       "prices": {
         "runpod": { "usd_per_hour": 1.39, "tier": "Secure Cloud", "source": "https://www.runpod.io/pricing", "checked": "2026-12-09", "verified": true },
-        "vastai": { "usd_per_hour": 0.6, "source": "https://vast.ai/pricing", "checked": "2026-12-09", "verified": false }
+        "vastai": { "usd_per_hour": 0.673, "basis": "median of 64 live offers", "source": "https://console.vast.ai/api/v0/bundles/", "checked": "2026-12-09", "verified": true }
       },
-      "source": "https://www.nvidia.com/en-gb/geforce/graphics-cards/50-series/rtx-5090/",
-      "verified": false,
-      "notes": "Bandwidth and TFLOPS from memory, not checked. RunPod Community Cloud is $0.69. Vast.ai price is an estimate."
+      "source": "https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf",
+      "verified": true,
+      "notes": "VRAM, bandwidth and FP16 TFLOPS (FP32 accumulate, dense) from the NVIDIA RTX Blackwell whitepaper. RunPod Community Cloud is $0.69."
     },
     {
       "id": "l4",
@@ -115,11 +115,11 @@
       "fp16_tflops": 121,
       "prices": {
         "runpod": { "usd_per_hour": 0.69, "tier": "Secure Cloud", "source": "https://www.runpod.io/pricing", "checked": "2026-12-09", "verified": true },
-        "vastai": { "usd_per_hour": 0.3, "source": "https://vast.ai/pricing", "checked": "2026-12-09", "verified": false }
+        "vastai": { "usd_per_hour": 0.331, "basis": "median of 8 live offers", "source": "https://console.vast.ai/api/v0/bundles/", "checked": "2026-12-09", "verified": true }
       },
-      "source": "https://www.nvidia.com/en-gb/data-center/l4/",
-      "verified": false,
-      "notes": "Bandwidth and TFLOPS from memory of the datasheet, not checked. RunPod Community Cloud is $0.44. Vast.ai price is an estimate."
+      "source": "https://www.nvidia.com/en-us/data-center/l4/",
+      "verified": true,
+      "notes": "VRAM and bandwidth from the NVIDIA L4 page. The page gives 242 TFLOPS with sparsity and says dense is half, so 121. RunPod Community Cloud is $0.44."
     },
     {
       "id": "rtx-a6000",
@@ -129,11 +129,11 @@
       "fp16_tflops": 154.8,
       "prices": {
         "runpod": { "usd_per_hour": 0.69, "tier": "Secure Cloud", "source": "https://www.runpod.io/pricing", "checked": "2026-12-09", "verified": true },
-        "vastai": { "usd_per_hour": 0.45, "source": "https://vast.ai/pricing", "checked": "2026-12-09", "verified": false }
+        "vastai": { "usd_per_hour": 0.476, "basis": "median of 8 live offers", "source": "https://console.vast.ai/api/v0/bundles/", "checked": "2026-12-09", "verified": true }
       },
-      "source": "https://www.nvidia.com/en-gb/design-visualization/rtx-a6000/",
-      "verified": false,
-      "notes": "Bandwidth and TFLOPS from memory of the datasheet, not checked. RunPod Community Cloud is $0.33. Vast.ai price is an estimate."
+      "source": "https://www.nvidia.com/content/PDF/nvidia-ampere-ga-102-gpu-architecture-whitepaper-v2.pdf",
+      "verified": true,
+      "notes": "VRAM, bandwidth and FP16 TFLOPS (dense 154.8 / sparse 309.6) from the NVIDIA GA102 whitepaper. RunPod Community Cloud is $0.33."
     },
     {
       "id": "l40s",
@@ -143,11 +143,11 @@
       "fp16_tflops": 362,
       "prices": {
         "runpod": { "usd_per_hour": 1.09, "tier": "Secure Cloud", "source": "https://www.runpod.io/pricing", "checked": "2026-12-09", "verified": true },
-        "vastai": { "usd_per_hour": 0.7, "source": "https://vast.ai/pricing", "checked": "2026-12-09", "verified": false }
+        "vastai": { "usd_per_hour": 0.737, "basis": "only 1 live offer", "source": "https://console.vast.ai/api/v0/bundles/", "checked": "2026-12-09", "verified": true }
       },
-      "source": "https://www.nvidia.com/en-gb/data-center/l40s/",
-      "verified": false,
-      "notes": "Bandwidth and TFLOPS from memory of the datasheet, not checked. RunPod Community Cloud is $0.79. Vast.ai price is an estimate."
+      "source": "https://www.nvidia.com/en-us/data-center/l40s/",
+      "verified": true,
+      "notes": "VRAM, bandwidth and FP16 TFLOPS (362.05 dense / 733 sparse) from the NVIDIA L40S page. The Vast.ai price is from a single offer, so it's not representative. RunPod Community Cloud is $0.79."
     },
     {
       "id": "a100-80gb-sxm",
@@ -157,25 +157,25 @@
       "fp16_tflops": 312,
       "prices": {
         "runpod": { "usd_per_hour": 2.19, "tier": "Secure Cloud", "source": "https://www.runpod.io/pricing", "checked": "2026-12-09", "verified": true },
-        "vastai": { "usd_per_hour": 1.0, "source": "https://vast.ai/pricing", "checked": "2026-12-09", "verified": false }
+        "vastai": { "usd_per_hour": 1.068, "basis": "median of 11 live offers", "source": "https://console.vast.ai/api/v0/bundles/", "checked": "2026-12-09", "verified": true }
       },
-      "source": "https://www.nvidia.com/en-gb/data-center/a100/",
-      "verified": false,
-      "notes": "Bandwidth and TFLOPS from memory of the datasheet, not checked. RunPod Community Cloud is $1.39 (PCIe: Secure $2.09). Vast.ai price is an estimate."
+      "source": "https://www.nvidia.com/en-us/data-center/a100/",
+      "verified": true,
+      "notes": "VRAM and bandwidth (SXM column) from the NVIDIA A100 page. The page gives 624 TFLOPS with sparsity for SXM; dense is half, 312. Vast.ai median excludes 40 GB cards. RunPod Community Cloud is $1.39 (PCIe: Secure $2.09)."
     },
     {
       "id": "h100-80gb-sxm",
       "name": "H100 80GB SXM",
       "vram_gb": 80,
       "bandwidth_gbps": 3350,
-      "fp16_tflops": 989,
+      "fp16_tflops": 989.5,
       "prices": {
         "runpod": { "usd_per_hour": 4.39, "tier": "Secure Cloud", "source": "https://www.runpod.io/pricing", "checked": "2026-12-09", "verified": true },
-        "vastai": { "usd_per_hour": 1.9, "source": "https://vast.ai/pricing", "checked": "2026-12-09", "verified": false }
+        "vastai": { "usd_per_hour": 3.305, "basis": "median of 8 live offers", "source": "https://console.vast.ai/api/v0/bundles/", "checked": "2026-12-09", "verified": true }
       },
-      "source": "https://www.nvidia.com/en-gb/data-center/h100/",
-      "verified": false,
-      "notes": "Bandwidth and TFLOPS from memory of the datasheet, not checked. RunPod Community Cloud is $2.69 (PCIe: Secure $2.89). Vast.ai price is an estimate."
+      "source": "https://www.nvidia.com/en-us/data-center/h100/",
+      "verified": true,
+      "notes": "VRAM and bandwidth (3.35 TB/s, SXM column) from the NVIDIA H100 page. The page gives 1,979 TFLOPS with sparsity; dense is half, 989.5. RunPod Community Cloud is $2.69 (PCIe: Secure $2.89)."
     }
   ]
 }

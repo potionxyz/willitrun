@@ -56,7 +56,10 @@ Where to find LLM values in `config.json`:
 
 ## Updating prices
 
-Prices go out of date quickly, so updates are always welcome. Change `usd_per_hour`, set `checked` to today's date, and set `verified` to `true` if you read the price yourself on the provider's page. Use the on-demand price for a single GPU.
+Prices go out of date quickly, so updates are always welcome. Change `usd_per_hour`, set `checked` to today's date, and set `verified` to `true` if you read the price yourself. Always use the on-demand price for a single GPU.
+
+- **RunPod:** the Secure Cloud price from https://www.runpod.io/pricing. Put `"tier": "Secure Cloud"`.
+- **Vast.ai** is a marketplace, so there's no single list price. Use the **median** of live on-demand, single-GPU offers with the right VRAM. Ignore 8 GB versions of 12/16 GB cards, modified 48 GB 4090s and 40 GB A100s. The public offers API is `https://console.vast.ai/api/v0/bundles/?q={"gpu_name":{"eq":"RTX 4090"},"num_gpus":{"eq":1},"rentable":{"eq":true},"type":"on-demand","limit":500}`; take the median of `dph_total`. Record the sample size in `basis`, e.g. `"basis": "median of 56 live offers"`.
 
 ## Before opening a pull request
 
