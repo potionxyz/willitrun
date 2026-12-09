@@ -4,7 +4,7 @@
 
 **Live demo:** https://potionxyz.github.io/willitrun/
 
-![Screenshot of willitrun](docs/screenshot.png) *(placeholder: add a screenshot here)*
+![willitrun homepage: "Will this AI model run on my GPU?"](docs/screenshot.png)
 
 ## Features
 
