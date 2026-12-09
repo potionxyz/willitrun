@@ -32,6 +32,7 @@ import {
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = resolve(ROOT, process.argv[2] ?? "_site");
 const BASE_URL = "https://potionxyz.github.io/willitrun";
+const FONTS_URL = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500&display=swap";
 
 // Precisions from largest to smallest, so the first one that fits is the
 // best quality that fits. (Q8 is slightly bigger than FP8 because of its
@@ -44,7 +45,11 @@ const TYPE_LABELS = { image: "Image", video: "Video", llm: "LLM" };
 const { models } = readJson("data/models.json");
 const { gpus, reference_gpu } = readJson("data/gpus.json");
 const refGpu = gpus.find((g) => g.id === reference_gpu);
-const today = new Date().toISOString().slice(0, 10);
+// Sitemap dates come from the data's own "checked" dates, not the build date,
+// so search engines only see a page as changed when its numbers changed.
+const maxDate = (...dates) => dates.filter(Boolean).sort().at(-1);
+const gpuChecked = (g) => maxDate(g.checked, ...Object.values(g.prices ?? {}).map((p) => p?.checked));
+const dataChecked = maxDate(...models.map((m) => m.checked), ...gpus.map(gpuChecked));
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -136,6 +141,18 @@ function bestFit(results) {
 }
 
 const pill = (status) => `<span class="pill ${status}">${VERDICT_TEXT[status]}</span>`;
+
+/**
+ * Cheapest GPU with a known rental price that runs the model at a precision.
+ * Prefers a comfortable fit; falls back to a tight one. Returns null if none.
+ */
+function cheapestRental(model, precision) {
+  const options = gpus
+    .filter((g) => averagePrice(g) !== null)
+    .map((g) => ({ gpu: g, price: averagePrice(g), verdict: getVerdict(estimateVram(model, defaultSettings(model, precision)), g) }))
+    .sort((a, b) => a.price - b.price);
+  return options.find((o) => o.verdict.status === "fits") ?? options.find((o) => o.verdict.status === "tight") ?? null;
+}
 const comboPath = (model, gpu) => `can-i-run/${model.id}/${gpu.id}/`;
 
 // ---------------------------------------------------------------------------
@@ -176,7 +193,10 @@ function page({ path, title, description, crumbs, body }) {
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${url}">
-  <meta name="theme-color" content="#2f6fde">
+  <meta name="theme-color" content="#fcfcfb">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="${FONTS_URL}">
   <link rel="icon" href="${rel}favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="willitrun">
@@ -194,17 +214,18 @@ function page({ path, title, description, crumbs, body }) {
 </head>
 <body>
   <header class="site-header">
-    <div class="wrap">
-      <p class="brand"><a href="${rel}">willitrun</a></p>
-      <nav class="site-nav" aria-label="Main"><a href="${rel}">Calculator</a><a href="${rel}models/">Models</a><a href="${rel}gpus/">GPUs</a></nav>
-      <p class="crumbs">${crumbHtml}</p>
+    <div class="wrap topbar">
+      <a class="wordmark" href="${rel}">willitrun</a>
+      <nav class="site-nav" aria-label="Main"><a href="${rel}">Calculator</a><a href="${rel}models/">Models</a><a href="${rel}gpus/">GPUs</a><a href="https://github.com/potionxyz/willitrun">GitHub</a></nav>
     </div>
   </header>
   <main class="wrap">
+    <p class="crumbs">${crumbHtml}</p>
 ${body(rel)}
-    <p class="muted small">Estimates, not guarantees. They come from the same formulas as the calculator, explained in the <a href="https://github.com/potionxyz/willitrun#how-the-estimate-works">README</a>. Spotted a wrong number? <a href="https://github.com/potionxyz/willitrun/blob/main/CONTRIBUTING.md">Send a fix</a>. Page generated ${today}.</p>
+    <p class="muted small">Estimates, not guarantees. They come from the same formulas as the calculator, explained in the <a href="https://github.com/potionxyz/willitrun#how-the-estimate-works">README</a>. Spotted a wrong number? <a href="https://github.com/potionxyz/willitrun/blob/main/CONTRIBUTING.md">Send a fix</a>. Data last checked ${dataChecked}.</p>
   </main>
   <footer class="wrap site-footer">
+    <p>willitrun: VRAM, speed and rental cost for AI models</p>
     <p>Open source (MIT) · <a href="https://github.com/potionxyz/willitrun">GitHub</a></p>
   </footer>
 </body>
@@ -317,7 +338,7 @@ function comboPage(model, gpu) {
     ],
     body: (rel) =>
       `
-    <section class="card">
+    <section class="page-head">
       <h1>Can I run ${esc(model.name)} on ${esc(article)}?</h1>
       <div class="verdict-row">${pill(status).replace("pill", "verdict")}<span class="answer">${esc(answer)}</span></div>
       <p class="muted small">Assumes ${esc(workloadText(model))}${
@@ -325,7 +346,7 @@ function comboPage(model, gpu) {
       }. <a href="${calculatorLink(rel, model, gpu, shown.precision)}">Change the settings in the calculator →</a></p>
     </section>
 
-    <section class="card">
+    <section class="section">
       <h2>VRAM needed at each precision</h2>
       <div class="table-scroll"><table>
         <thead><tr><th>Precision</th><th>VRAM needed</th><th>${esc(gpu.vram_gb)} GB card</th><th>Verdict</th><th>Calculator</th></tr></thead>
@@ -333,17 +354,19 @@ function comboPage(model, gpu) {
       </table></div>
     </section>
 
-    <section class="card">
+    <section class="section">
       <h2>Where the memory goes at ${PRECISION_LABELS[shown.precision]}</h2>
       ${breakdownHtml(shown.estimate)}
     </section>
 
-    <section class="card stats">
+    <section class="section">
+      <div class="stats">
       <div class="stat"><h2>Speed <span class="approx">rough estimate</span></h2><p>${speedText}</p></div>
       <div class="stat"><h2>Renting ${esc(article)}</h2>${priceHtml(gpu)}</div>
+      </div>
     </section>
 
-    <section class="card">
+    <section class="section">
       <h2>Other GPUs that run ${esc(model.name)} at full FP16</h2>
       ${
         fp16Fits.length
@@ -424,7 +447,7 @@ function modelPage(model) {
 
   // For LLMs, show how the KV cache grows with context.
   const contextTable = isLlm
-    ? `<section class="card"><h2>How context length adds up (KV cache, FP16)</h2><div class="table-scroll"><table>
+    ? `<section class="section"><h2>How context length adds up (KV cache, FP16)</h2><div class="table-scroll"><table>
         <thead><tr><th>Context</th><th>KV cache</th><th>Total at Q4</th></tr></thead><tbody>${[4096, 8192, 32768, 131072]
           .filter((n) => n <= model.llm.max_context)
           .map((n) => {
@@ -444,6 +467,18 @@ function modelPage(model) {
       : "",
   ].join("");
 
+  const cheapFp16 = cheapestRental(model, "fp16");
+  const cheapAny = PRECISIONS.map((p) => ({ p, c: cheapestRental(model, p) })).filter((x) => x.c).sort((a, b) => a.c.price - b.c.price)[0];
+  const cheapestLead = cheapFp16
+    ? `<p class="answer">Cheapest GPU to rent that runs it at FP16: <strong>${esc(cheapFp16.gpu.name)}</strong>, about ${usd(cheapFp16.price)} per hour.${
+        cheapAny && cheapAny.c.gpu.id !== cheapFp16.gpu.id
+          ? ` At ${PRECISION_LABELS[cheapAny.p]}, ${withArticle(cheapAny.c.gpu.name)} at about ${usd(cheapAny.c.price)} per hour is enough.`
+          : ""
+      }</p>`
+    : cheapAny
+    ? `<p class="answer">No listed GPU runs it at FP16 on its own. Cheapest option: <strong>${esc(cheapAny.c.gpu.name)}</strong> at ${PRECISION_LABELS[cheapAny.p]}, about ${usd(cheapAny.c.price)} per hour.</p>`
+    : "";
+
   return page({
     path,
     title: `${model.name} VRAM requirements: FP16, FP8 & Q4 | willitrun`,
@@ -454,18 +489,34 @@ function modelPage(model) {
       [model.name, path],
     ],
     body: (rel) => `
-    <section class="card prose">
+    <section class="page-head prose">
       <h1>${esc(model.name)} VRAM requirements</h1>
       <p>${parts}</p>
+      ${cheapestLead}
       <p>The figures below assume ${esc(workloadText(model))}. <a href="${rel}?model=${model.id}">Try other settings in the calculator →</a></p>
     </section>
 
-    <section class="card">
+    <section class="section">
+      <h2>Cheapest GPU to rent for ${esc(model.name)}</h2>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Precision</th><th>Cheapest GPU that fits</th><th>VRAM needed</th><th>Avg. $/hour</th></tr></thead>
+        <tbody>${PRECISIONS.map((p) => {
+          const c = cheapestRental(model, p);
+          const need = estimateVram(model, defaultSettings(model, p)).totalGB;
+          return c
+            ? `<tr><td>${PRECISION_LABELS[p]}</td><td><a href="${rel}${comboPath(model, c.gpu)}">${esc(c.gpu.name)}</a>${c.verdict.status === "tight" ? ` ${pill("tight")}` : ""}</td><td class="num">${gb(need)}</td><td class="num">≈ ${usd(c.price)}</td></tr>`
+            : `<tr><td>${PRECISION_LABELS[p]}</td><td class="muted">No single listed GPU</td><td class="num">${gb(need)}</td><td class="num">—</td></tr>`;
+        }).join("")}</tbody>
+      </table></div>
+      <p class="muted small">Average of RunPod and Vast.ai prices where both list the card. Check the provider before renting; prices change often.</p>
+    </section>
+
+    <section class="section">
       <h2>VRAM needed by precision</h2>
       <div class="table-scroll"><table><thead>${tableHead}</thead><tbody>${tableRows}</tbody></table></div>
     </section>
     ${contextTable}
-    <section class="card">
+    <section class="section">
       <h2>Which GPUs can run ${esc(model.name)}?</h2>
       <p class="muted small">Click a verdict for the full breakdown on that GPU.</p>
       <div class="table-scroll"><table>
@@ -498,13 +549,13 @@ function gpuPage(gpu) {
       [gpu.name, path],
     ],
     body: (rel) => `
-    <section class="card prose">
+    <section class="page-head prose">
       <h1>What AI models can the ${esc(gpu.name)} run?</h1>
       <p>The ${esc(gpu.name)} has <strong>${gpu.vram_gb} GB of VRAM</strong>, ${gpu.bandwidth_gbps} GB/s of memory bandwidth and about ${gpu.fp16_tflops} FP16 tensor TFLOPS.
       It fits ${fitsAtFp16.length} of the ${models.length} models we track at full FP16 precision, and ${fitsAtQ4.length} at Q4.</p>
     </section>
 
-    <section class="card">
+    <section class="section">
       <h2>Model compatibility</h2>
       <p class="muted small">Default settings for each model. Click a verdict for the full breakdown.</p>
       <div class="table-scroll"><table>
@@ -513,7 +564,7 @@ function gpuPage(gpu) {
       </table></div>
     </section>
 
-    <section class="card">
+    <section class="section">
       <h2>Renting ${esc(withArticle(gpu.name))}</h2>
       ${priceHtml(gpu)}
     </section>
@@ -537,7 +588,7 @@ function modelsIndex() {
       ["Models", path],
     ],
     body: (rel) => `
-    <section class="card prose">
+    <section class="page-head prose">
       <h1>AI model VRAM requirements</h1>
       ${["image", "video", "llm"]
         .map(
@@ -567,7 +618,7 @@ function gpusIndex() {
       ["GPUs", path],
     ],
     body: (rel) => `
-    <section class="card prose">
+    <section class="page-head prose">
       <h1>Which AI models can my GPU run?</h1>
       <div class="table-scroll"><table>
         <thead><tr><th>GPU</th><th>VRAM</th><th>Bandwidth</th><th>Rental</th></tr></thead>
@@ -603,24 +654,47 @@ for (const item of ["index.html", "style.css", "favicon.svg", "og-image.png", ".
 }
 
 // 2. Generate pages, remembering every URL for the sitemap.
-const urls = [""];
-const add = (path, html) => {
+const urls = [{ path: "", lastmod: dataChecked }];
+const add = (path, html, lastmod) => {
   write(path, html);
-  urls.push(path);
+  urls.push({ path, lastmod });
 };
 
-add("models/", modelsIndex());
-add("gpus/", gpusIndex());
-for (const m of models) add(`models/${m.id}/`, modelPage(m));
-for (const g of gpus) add(`gpus/${g.id}/`, gpuPage(g));
-for (const m of models) for (const g of gpus) add(comboPath(m, g), comboPage(m, g));
+add("models/", modelsIndex(), dataChecked);
+add("gpus/", gpusIndex(), dataChecked);
+for (const m of models) add(`models/${m.id}/`, modelPage(m), maxDate(m.checked, ...gpus.map(gpuChecked)));
+for (const g of gpus) add(`gpus/${g.id}/`, gpuPage(g), maxDate(gpuChecked(g), ...models.map((m) => m.checked)));
+for (const m of models) for (const g of gpus) add(comboPath(m, g), comboPage(m, g), maxDate(m.checked, gpuChecked(g)));
 
 // 3. Sitemap so search engines find every page.
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${BASE_URL}/${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}
+${urls.map((u) => `  <url><loc>${BASE_URL}/${u.path}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ""}</url>`).join("\n")}
 </urlset>
 `;
 writeFileSync(join(OUT, "sitemap.xml"), sitemap);
+
+// 4. llms.txt: a short plain-text guide for AI assistants and agents.
+const llms = `# willitrun
+
+> Free, open-source calculator that estimates whether an AI image, video or LLM model fits a GPU's VRAM, how fast it runs relative to an RTX 4070, and what a GPU that fits costs to rent (RunPod and Vast.ai). Static site, no sign-up.
+
+Estimates count weights at FP16/FP8/Q8/Q4, text encoders, the VAE, activations or KV cache, and 0.8 GB of overhead. Activation estimates for image/video models are rough (about ±50%). Data last checked ${dataChecked}.
+
+## Tools
+- [Calculator](${BASE_URL}/): pick a model, precision, GPU, resolution/frames or context length
+- [All models](${BASE_URL}/models/): VRAM by precision for every model
+- [All GPUs](${BASE_URL}/gpus/): which models each GPU can run, with rental prices
+
+## Models
+${models.map((m) => `- [${m.name.replace(/[[\]]/g, "\\$&")} VRAM requirements](${BASE_URL}/models/${m.id}/): ${TYPE_LABELS[m.type].toLowerCase()} model, ${m.params_b}B parameters`).join("\n")}
+
+## GPUs
+${gpus.map((g) => `- [${g.name}](${BASE_URL}/gpus/${g.id}/): ${g.vram_gb} GB`).join("\n")}
+
+## Source
+- [GitHub repository, formulas and data](https://github.com/potionxyz/willitrun)
+`;
+writeFileSync(join(OUT, "llms.txt"), llms);
 
 console.log(`Generated ${urls.length - 1} pages + sitemap in ${OUT}`);

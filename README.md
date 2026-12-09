@@ -8,7 +8,7 @@
 
 ## Features
 
-- Image (SDXL, FLUX, SD 3.5), video (Wan 2.1, HunyuanVideo) and LLM (Llama, Qwen) models
+- Image (SDXL, FLUX.1, FLUX.2 [dev] and [klein], SD 3.5, Z-Image Turbo, Qwen-Image 2.1), video (Wan 2.1, Wan 2.2 14B and 5B, HunyuanVideo, HunyuanVideo 1.5) and LLM (Llama, Qwen) models
 - FP16/BF16, FP8, Q8 and Q4 precision, with a separate setting for the text encoder
 - Resolution and frame count for image/video; context length for LLMs
 - A VRAM bar that shows where the memory goes: weights, text encoders, VAE, activations / KV cache, overhead
@@ -103,7 +103,7 @@ Using *KV* heads matters: modern models use grouped-query attention, so they hav
 
 ### 3. Image/video activations (approximate)
 
-Diffusion models don't work on pixels. The VAE compresses the image (usually 8× per side), then the transformer groups 2×2 latent pixels into one token:
+Diffusion models don't work on pixels. The VAE compresses the image (usually 8× per side, 16× for Wan 2.2 5B, HunyuanVideo 1.5 and Qwen-Image 2.1), then the transformer groups latent pixels into tokens (usually 2×2; 1×1 for HunyuanVideo 1.5 and Qwen-Image 2.1). With the usual numbers:
 
 ```
 tokens per frame = (width / (8 × 2)) × (height / (8 × 2))

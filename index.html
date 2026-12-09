@@ -6,16 +6,19 @@
   <!-- SEO: the title and description are what show up in Google results.
        Lead with what people search for ("VRAM calculator", "can my GPU run"). -->
   <title>Can My GPU Run It? VRAM Calculator for FLUX, Wan &amp; LLMs</title>
-  <meta name="description" content="Free VRAM calculator for AI models. See if FLUX, SDXL, Wan 2.1, HunyuanVideo or Llama fits your GPU at FP16, FP8 or Q4, and compare GPU rental prices.">
+  <meta name="description" content="Free VRAM calculator for AI models. See if FLUX.2, Wan 2.2, HunyuanVideo, Z-Image or Llama fits your GPU at FP16, FP8 or Q4, and compare GPU rental prices.">
   <link rel="canonical" href="https://potionxyz.github.io/willitrun/">
-  <meta name="theme-color" content="#2f6fde">
+  <meta name="theme-color" content="#fcfcfb">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500&display=swap">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
 
   <!-- Social previews (Discord, Reddit, X, LinkedIn…) -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="willitrun">
   <meta property="og:title" content="Will this AI model run on my GPU?">
-  <meta property="og:description" content="VRAM, speed and rental cost estimates for FLUX, SDXL, Wan 2.1, HunyuanVideo and LLMs on 12 GPUs, from an RTX 3060 to an H100.">
+  <meta property="og:description" content="VRAM, speed and rental cost estimates for FLUX.2, Wan 2.2, HunyuanVideo 1.5, Z-Image and LLMs on 12 GPUs, from an RTX 3060 to an H100.">
   <meta property="og:url" content="https://potionxyz.github.io/willitrun/">
   <meta property="og:image" content="https://potionxyz.github.io/willitrun/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -46,22 +49,25 @@
 </head>
 <body>
   <header class="site-header">
-    <div class="wrap header-row">
-      <div>
-        <p class="brand">willitrun</p>
-        <nav class="site-nav" aria-label="Main"><a href="./" aria-current="page">Calculator</a><a href="models/">Models</a><a href="gpus/">GPUs</a></nav>
-        <h1>Will this AI model run on my GPU?</h1>
-        <p class="tagline">A VRAM calculator for image, video and LLM models, with GPU rental prices.</p>
-      </div>
+    <div class="wrap topbar">
+      <a class="wordmark" href="./">willitrun</a>
+      <nav class="site-nav" aria-label="Main"><a href="./" aria-current="page">Calculator</a><a href="models/">Models</a><a href="gpus/">GPUs</a><a href="https://github.com/potionxyz/willitrun">GitHub</a></nav>
       <button id="theme-toggle" class="icon-button" type="button" aria-label="Toggle dark mode">◐</button>
     </div>
   </header>
 
   <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">VRAM calculator · image, video &amp; LLM · free and open source</p>
+      <h1>Will this AI model run on my GPU?</h1>
+      <p class="tagline">Pick a model, a precision and a GPU. See the VRAM it needs, piece by piece, how fast it should run, and what it costs to rent a card that fits.</p>
+      <p class="hero-links"><a class="button primary" href="#setup-heading">Open the calculator ↓</a><a class="button" href="models/">Browse models</a></p>
+    </section>
+
     <noscript><p class="notice">This tool needs JavaScript to run the calculations.</p></noscript>
     <p id="load-error" class="notice error" hidden></p>
 
-    <section class="card" aria-labelledby="setup-heading">
+    <section class="card tool" aria-labelledby="setup-heading">
       <h2 id="setup-heading">Setup</h2>
       <form id="setup" class="grid-form">
         <label>Model
@@ -111,7 +117,7 @@
       </form>
     </section>
 
-    <section class="card" aria-labelledby="result-heading" aria-live="polite">
+    <section class="card tool" aria-labelledby="result-heading" aria-live="polite">
       <h2 id="result-heading" class="visually-hidden">Result</h2>
       <div class="verdict-row">
         <span id="verdict" class="verdict"></span>
@@ -140,7 +146,7 @@
       <p id="data-warning" class="muted small" hidden></p>
     </section>
 
-    <section class="card" aria-labelledby="compare-heading">
+    <section class="card tool" aria-labelledby="compare-heading">
       <div class="table-header">
         <h2 id="compare-heading">All GPUs for this setup</h2>
         <label class="inline">Sort by
@@ -173,7 +179,7 @@
       <p>The VRAM a model needs is roughly the sum of four parts:</p>
       <ol>
         <li><strong>Weights:</strong> parameters × bytes per parameter. FP16/BF16 uses 2 bytes, FP8 uses 1, GGUF Q8 about 1.06 and Q4 about 0.56.</li>
-        <li><strong>Extra components:</strong> text encoders (CLIP, T5-XXL, umT5, LLaVA-Llama-3) and the VAE, each at its own precision.</li>
+        <li><strong>Extra components:</strong> text encoders (CLIP, T5-XXL, umT5, Qwen3, Mistral Small, Qwen2.5-VL) and the VAE, each at its own precision.</li>
         <li><strong>Working memory:</strong> the KV cache for LLMs (it grows with context length), or activations for image and video models (they grow with resolution and frame count).</li>
         <li><strong>Overhead:</strong> about 0.8 GB for the CUDA context and framework.</li>
       </ol>
@@ -191,6 +197,16 @@
       <details>
         <summary><h3>Can I run Wan 2.1 14B on 12 GB of VRAM?</h3></summary>
         <p>Only with quantisation or offloading. Wan 2.1 14B's weights are 28.6 GB at FP16 and 14.3 GB at FP8, both more than 12 GB. A <a href="?model=wan21-t2v-14b&amp;precision=q4&amp;gpu=rtx-4070&amp;width=832&amp;height=480&amp;frames=81&amp;encoder-precision=default&amp;unload=1">Q4 GGUF at 832×480, 81 frames</a> is estimated at about 11.8 GB, which is very tight. A 24 GB card such as the RTX 3090 or 4090, or a rented GPU, is the comfortable option.</p>
+      </details>
+
+      <details>
+        <summary><h3>Can I run Wan 2.2 on 12 GB of VRAM?</h3></summary>
+        <p>The 14B model only with quantisation. Wan 2.2 A14B uses two 14.3B experts, one after the other, so only one needs to be in VRAM, but each is 14.3 GB even at FP8. A <a href="?model=wan22-t2v-a14b&amp;precision=q4&amp;gpu=rtx-4070&amp;width=832&amp;height=480&amp;frames=81&amp;encoder-precision=default&amp;unload=1">Q4 GGUF at 832×480, 81 frames</a> is estimated at about 11.8 GB on an RTX 4070, which is very tight, and you need enough system RAM to hold the idle expert. The 5B model (TI2V 5B) is lighter: 10 GB of weights at FP16 and about 5.3 GB at Q8, though decoding a 720p, 121-frame clip adds several GB.</p>
+      </details>
+
+      <details>
+        <summary><h3>Does FLUX.2 [dev] fit on an RTX 4090?</h3></summary>
+        <p>Not at FP8. FLUX.2 [dev] has 32.2 billion parameters, so its weights alone are 32.2 GB at FP8, more than 24 GB. Its Mistral Small text encoder is another 17.8 GB at BF16, though ComfyUI unloads it before generating. A <a href="?model=flux2-dev&amp;precision=q4&amp;gpu=rtx-4090&amp;width=1024&amp;height=1024&amp;encoder-precision=q4&amp;unload=1">Q4 GGUF at 1024×1024</a> is estimated at about 20.7 GB, which fits. FLUX.2 [klein] 4B is the small option: it fits comfortably on 12 GB cards.</p>
       </details>
 
       <details>
@@ -216,7 +232,17 @@
 
     <section class="card prose" aria-labelledby="browse-heading">
       <h2 id="browse-heading">Browse by model or GPU</h2>
-      <p>See <a href="models/">VRAM requirements for every model</a> at FP16, FP8, Q8 and Q4, or <a href="gpus/">what each GPU can run</a>, from the RTX 3060 to the H100. For example: <a href="can-i-run/flux1-dev/rtx-4070/">Can I run FLUX.1 on an RTX 4070?</a> · <a href="can-i-run/wan21-t2v-14b/rtx-4090/">Can I run Wan 2.1 on an RTX 4090?</a> · <a href="can-i-run/llama33-70b/rtx-5090/">Can I run Llama 3.3 70B on an RTX 5090?</a></p>
+      <p>See <a href="models/">VRAM requirements for every model</a> at FP16, FP8, Q8 and Q4, or <a href="gpus/">what each GPU can run</a>, from the RTX 3060 to the H100. Popular checks:</p>
+      <ul class="link-grid">
+        <li><a href="can-i-run/flux2-dev/rtx-4090/">Can I run FLUX.2 [dev] on an RTX 4090?<span class="meta">image · 32B</span></a></li>
+        <li><a href="can-i-run/wan22-t2v-a14b/rtx-4070/">Can I run Wan 2.2 14B on an RTX 4070?<span class="meta">video · 14B</span></a></li>
+        <li><a href="can-i-run/wan22-ti2v-5b/rtx-3060-12gb/">Can I run Wan 2.2 5B on an RTX 3060?<span class="meta">video · 5B</span></a></li>
+        <li><a href="can-i-run/hunyuan-video-15/rtx-4090/">Can I run HunyuanVideo 1.5 on an RTX 4090?<span class="meta">video · 8.3B</span></a></li>
+        <li><a href="can-i-run/z-image-turbo/rtx-4070/">Can I run Z-Image Turbo on an RTX 4070?<span class="meta">image · 6.2B</span></a></li>
+        <li><a href="can-i-run/flux1-dev/rtx-4070/">Can I run FLUX.1 on an RTX 4070?<span class="meta">image · 12B</span></a></li>
+        <li><a href="can-i-run/qwen-image-21/rtx-4090/">Can I run Qwen-Image 2.1 on an RTX 4090?<span class="meta">image · 7.1B</span></a></li>
+        <li><a href="can-i-run/llama33-70b/rtx-5090/">Can I run Llama 3.3 70B on an RTX 5090?<span class="meta">LLM · 70B</span></a></li>
+      </ul>
     </section>
 
     <section class="card disclaimer">
@@ -227,6 +253,7 @@
   </main>
 
   <footer class="wrap site-footer">
+    <p>willitrun: VRAM, speed and rental cost for AI models</p>
     <p>Open source (MIT) · <a href="https://github.com/potionxyz/willitrun">GitHub</a></p>
   </footer>
 </body>

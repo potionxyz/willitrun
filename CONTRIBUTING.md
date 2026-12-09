@@ -37,6 +37,7 @@ Copy a similar entry and change it.
 | `source` | Link to where the numbers came from |
 | `verified` | `true` only if every number was checked against the source |
 | `notes` | Which values are unverified, and anything unusual |
+| `checked` | Date you last checked the numbers (`YYYY-MM-DD`). The sitemap uses it, so update it when you change a model |
 
 Where to find LLM values in `config.json`:
 - `layers` = `num_hidden_layers`
