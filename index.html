@@ -3,8 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>willitrun: will this AI model run on my GPU?</title>
-  <meta name="description" content="Estimate VRAM, speed and rental cost for image, video and LLM models on consumer and cloud GPUs.">
+  <!-- SEO: the title and description are what show up in Google results.
+       Lead with what people search for ("VRAM calculator", "can my GPU run"). -->
+  <title>Can My GPU Run It? VRAM Calculator for FLUX, Wan &amp; LLMs</title>
+  <meta name="description" content="Free VRAM calculator for AI models. See if FLUX, SDXL, Wan 2.1, HunyuanVideo or Llama fits your GPU at FP16, FP8 or Q4, and compare GPU rental prices.">
+  <link rel="canonical" href="https://potionxyz.github.io/willitrun/">
+  <meta name="theme-color" content="#2f6fde">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <!-- Social previews (Discord, Reddit, X, LinkedIn…) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="willitrun">
+  <meta property="og:title" content="Will this AI model run on my GPU?">
+  <meta property="og:description" content="VRAM, speed and rental cost estimates for FLUX, SDXL, Wan 2.1, HunyuanVideo and LLMs on 12 GPUs, from an RTX 3060 to an H100.">
+  <meta property="og:url" content="https://potionxyz.github.io/willitrun/">
+  <meta property="og:image" content="https://potionxyz.github.io/willitrun/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="willitrun: a VRAM bar showing weights, text encoder, activations and overhead against GPU capacity">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Structured data: tells search engines this is a free web app. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "willitrun",
+    "alternateName": "Will it run? AI model VRAM calculator",
+    "url": "https://potionxyz.github.io/willitrun/",
+    "description": "Estimates VRAM, relative speed and rental cost for AI image, video and LLM models on consumer and cloud GPUs.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (runs in the browser)",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "license": "https://opensource.org/licenses/MIT",
+    "codeRepository": "https://github.com/potionxyz/willitrun"
+  }
+  </script>
+
   <link rel="stylesheet" href="style.css">
   <script type="module" src="src/app.js"></script>
 </head>
@@ -12,8 +48,9 @@
   <header class="site-header">
     <div class="wrap header-row">
       <div>
-        <h1>willitrun</h1>
-        <p class="tagline">Will this AI model run on my GPU? Estimates for image, video and LLM models.</p>
+        <p class="brand">willitrun</p>
+        <h1>Will this AI model run on my GPU?</h1>
+        <p class="tagline">A VRAM calculator for image, video and LLM models, with GPU rental prices.</p>
       </div>
       <button id="theme-toggle" class="icon-button" type="button" aria-label="Toggle dark mode">◐</button>
     </div>
@@ -124,6 +161,56 @@
           <tbody></tbody>
         </table>
       </div>
+    </section>
+
+    <!-- Plain, crawlable text. Search engines (and people) need real words on
+         the page, not just a calculator that JavaScript fills in. Figures
+         below come from the same data and formulas as the tool; update them
+         if data/*.json changes a lot. -->
+    <section class="card prose" aria-labelledby="how-heading">
+      <h2 id="how-heading">How the VRAM estimate works</h2>
+      <p>The VRAM a model needs is roughly the sum of four parts:</p>
+      <ol>
+        <li><strong>Weights:</strong> parameters × bytes per parameter. FP16/BF16 uses 2 bytes, FP8 uses 1, GGUF Q8 about 1.06 and Q4 about 0.56.</li>
+        <li><strong>Extra components:</strong> text encoders (CLIP, T5-XXL, umT5, LLaVA-Llama-3) and the VAE, each at its own precision.</li>
+        <li><strong>Working memory:</strong> the KV cache for LLMs (it grows with context length), or activations for image and video models (they grow with resolution and frame count).</li>
+        <li><strong>Overhead:</strong> about 0.8 GB for the CUDA context and framework.</li>
+      </ol>
+      <p>The full formulas are in the <a href="https://github.com/potionxyz/willitrun#how-the-estimate-works">README</a>.</p>
+    </section>
+
+    <section class="card prose faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">Common questions</h2>
+
+      <details>
+        <summary><h3>How much VRAM do I need for FLUX.1?</h3></summary>
+        <p>FLUX.1 [dev] has 11.9 billion parameters: about <strong>23.8 GB at FP16</strong>, <strong>11.9 GB at FP8</strong> and <strong>6.7 GB as a Q4 GGUF</strong>. On top of that comes the T5-XXL text encoder (9.8 GB at FP16, 4.9 GB at FP8) unless it's unloaded before generating. On a 12 GB card like the RTX 4070, FP8 needs partial offloading, but a <a href="?model=flux1-dev&amp;precision=q4&amp;gpu=rtx-4070&amp;width=1024&amp;height=1024&amp;encoder-precision=fp8&amp;unload=1">Q4 GGUF fits at 1024×1024</a>.</p>
+      </details>
+
+      <details>
+        <summary><h3>Can I run Wan 2.1 14B on 12 GB of VRAM?</h3></summary>
+        <p>Only with quantisation or offloading. Wan 2.1 14B's weights are 28.6 GB at FP16 and 14.3 GB at FP8, both more than 12 GB. A <a href="?model=wan21-t2v-14b&amp;precision=q4&amp;gpu=rtx-4070&amp;width=832&amp;height=480&amp;frames=81&amp;encoder-precision=default&amp;unload=1">Q4 GGUF at 832×480, 81 frames</a> is estimated at about 11.8 GB, which is very tight. A 24 GB card such as the RTX 3090 or 4090, or a rented GPU, is the comfortable option.</p>
+      </details>
+
+      <details>
+        <summary><h3>How much VRAM does an LLM need?</h3></summary>
+        <p>Multiply the parameter count by the bytes per parameter, then add the KV cache and overhead. An 8B model like Llama 3.1 8B is about 16 GB at FP16, 8.5 GB at Q8 and 4.5 GB at Q4. Its KV cache adds about 1.07 GB per 8,192 tokens of context. A 70B model needs about 40 GB even at Q4, so it doesn't fit on any single consumer GPU without offloading.</p>
+      </details>
+
+      <details>
+        <summary><h3>What's the difference between FP16, FP8, Q8 and Q4?</h3></summary>
+        <p>They are different ways of storing each weight. FP16 and BF16 use 16 bits and are the usual full-quality format. FP8 halves that and is fast on newer cards (RTX 40/50 series, H100). Q8 and Q4 are GGUF quantisation formats that store 8 or 4 bits per weight, plus a small scale for every block of 32 weights. Smaller formats save VRAM but can reduce quality slightly, especially at Q4.</p>
+      </details>
+
+      <details>
+        <summary><h3>What if the model doesn't fit?</h3></summary>
+        <p>Tools like ComfyUI (low-VRAM mode) and llama.cpp (partial GPU offload) can keep part of the model in system RAM and move it to the GPU as needed. This works, but it's much slower and needs plenty of system RAM. The other options are a smaller quantisation, a lower resolution or fewer frames, or renting a bigger GPU for a few hours.</p>
+      </details>
+
+      <details>
+        <summary><h3>Is it cheaper to rent a GPU?</h3></summary>
+        <p>For occasional heavy jobs, often yes. An RTX 4090 rents for roughly $0.40–0.90 per hour, and an 80 GB A100 for about $1–2.20 per hour (prices as of December 2026; they change often). The comparison table above sorts every GPU that fits your setup by price.</p>
+      </details>
     </section>
 
     <section class="card disclaimer">

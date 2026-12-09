@@ -68,3 +68,15 @@ test("every GPU has specs and dated prices", () => {
 test("reference GPU exists", () => {
   assert.ok(gpus.some((g) => g.id === reference_gpu));
 });
+
+test("links in index.html only use model and GPU ids that exist", () => {
+  // The FAQ links to preset setups like ?model=flux1-dev&gpu=rtx-4070.
+  // If an id is renamed in the data, this catches the broken link.
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  for (const [, id] of html.matchAll(/[?&](?:amp;)?model=([\w-]+)/g)) {
+    assert.ok(models.some((m) => m.id === id), `index.html links to unknown model "${id}"`);
+  }
+  for (const [, id] of html.matchAll(/[?&](?:amp;)?gpu=([\w-]+)/g)) {
+    assert.ok(gpus.some((g) => g.id === id), `index.html links to unknown GPU "${id}"`);
+  }
+});

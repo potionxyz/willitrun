@@ -2,7 +2,7 @@
 
 **Will this AI model run on my GPU?** A small web tool that estimates how much VRAM an image, video or LLM model needs, whether it fits on a given GPU, roughly how fast it will be, and what it costs to rent a GPU that can run it.
 
-**Live demo:** https://potionxyz.github.io/willitrun/ *(placeholder)*
+**Live demo:** https://potionxyz.github.io/willitrun/
 
 ![Screenshot of willitrun](docs/screenshot.png) *(placeholder: add a screenshot here)*
 
