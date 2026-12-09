@@ -381,3 +381,4 @@ main > .muted.small { margin-top: var(--section); padding-top: 1.25rem; border-t
 .section > h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
 .stat h2 { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 400; text-transform: uppercase; letter-spacing: 0.05em; color: var(--n-7); margin: 0 0 0.35rem; }
 .page-head > p { max-width: 62ch; }
+.bar-capacity.edge::after { transform: translateX(-100%); margin-left: -4px; }

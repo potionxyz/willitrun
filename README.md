@@ -6,6 +6,8 @@
 
 ![willitrun homepage: "Will this AI model run on my GPU?"](docs/screenshot.png)
 
+![The calculator: SDXL at FP16 on an RTX 4070 fits, with a VRAM bar, a breakdown by component, a speed estimate and the rental cost](docs/calculator.png)
+
 ## Features
 
 - Image (SDXL, FLUX.1, FLUX.2 [dev] and [klein], SD 3.5, Z-Image Turbo, Qwen-Image 2.1), video (Wan 2.1, Wan 2.2 14B and 5B, HunyuanVideo, HunyuanVideo 1.5) and LLM (Llama, Qwen) models

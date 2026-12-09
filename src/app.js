@@ -225,6 +225,8 @@ function renderBar(estimate, gpu) {
   const line = $("bar-capacity");
   line.style.left = `calc(${(gpu.vram_gb / scale) * 100}% - 1.5px)`;
   line.dataset.label = `${gpu.vram_gb} GB available`;
+  // Near the right edge, put the label on the left of the line so it isn't cut off.
+  line.classList.toggle("edge", gpu.vram_gb / scale > 0.8);
 }
 
 function renderBreakdown(estimate) {
