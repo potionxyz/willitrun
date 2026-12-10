@@ -60,6 +60,7 @@ People search for exact questions like *"can I run Wan 2.1 on an RTX 3060"* or *
 - `/models/<model>/`: VRAM by precision, and which GPUs can run it
 - `/gpus/<gpu>/`: which models fit, plus rental prices
 - `/can-i-run/<model>/<gpu>/`: a direct answer, a breakdown, speed, price and alternatives
+- `/best-for/<N>gb/`: which models run on a given amount of VRAM, at the best precision that fits
 - `/sitemap.xml`: every URL, for search engines
 
 The pages assume each model's default resolution, frame count or context length, with text encoders at the same precision as the model and unloaded before generating. Each page links into the calculator with those settings pre-filled.
