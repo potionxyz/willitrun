@@ -221,6 +221,11 @@ function page({ path, title, description, crumbs, body }) {
   <script>
     // Apply the theme saved by the calculator's dark-mode toggle.
     const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t;
+    // Anonymous click counts for links marked data-track (see README "Privacy").
+    document.addEventListener("click", (e) => {
+      const el = e.target.closest("[data-track]");
+      if (el) window.goatcounter?.count?.({ path: el.dataset.track, title: el.dataset.track, event: true });
+    });
   </script>
 </head>
 <body>
@@ -233,6 +238,7 @@ function page({ path, title, description, crumbs, body }) {
   <main class="wrap">
     <p class="crumbs">${crumbHtml}</p>
 ${body(rel)}
+    <p class="feedback small"><a data-track="feedback/report" href="https://github.com/potionxyz/willitrun/issues/new?template=wrong-estimate.yml&amp;link=${encodeURIComponent(url)}">Measured something different? Report it</a><span aria-hidden="true"> · </span><a data-track="feedback/request" href="https://github.com/potionxyz/willitrun/issues/new?template=add-model-or-gpu.yml">Missing a model or GPU? Ask for it</a></p>
     <p class="muted small">Estimates, not guarantees. They come from the same formulas as the calculator, explained in the <a href="https://github.com/potionxyz/willitrun#how-the-estimate-works">README</a>. Spotted a wrong number? <a href="https://github.com/potionxyz/willitrun/blob/main/CONTRIBUTING.md">Send a fix</a>. Data last checked ${dataChecked}.</p>
   </main>
   <footer class="wrap site-footer">

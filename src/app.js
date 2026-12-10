@@ -57,8 +57,40 @@ async function init() {
   $("setup").addEventListener("submit", (e) => e.preventDefault());
   $("sort").addEventListener("change", update);
   $("show-all").addEventListener("change", update);
+  setUpTracking();
 
   update();
+}
+
+// ---------------------------------------------------------------------------
+// Anonymous usage counts (GoatCounter events): which models, precisions and
+// GPUs people check, and clicks on feedback links. No personal data, no
+// cookies. Only real user actions are counted, not the initial page load.
+// ---------------------------------------------------------------------------
+
+const GITHUB = "https://github.com/potionxyz/willitrun";
+
+function track(path) {
+  window.goatcounter?.count?.({ path, title: path, event: true });
+}
+
+function setUpTracking() {
+  $("model").addEventListener("change", () => track(`pick/model/${$("model").value}`));
+  $("precision").addEventListener("change", () => track(`pick/precision/${$("model").value}/${$("precision").value}`));
+  $("gpu").addEventListener("change", () => track(`pick/gpu/${$("gpu").value}`));
+  $("sort").addEventListener("change", () => track(`table/sort/${$("sort").value}`));
+  $("show-all").addEventListener("change", () => $("show-all").checked && track("table/show-all"));
+  // Any link with data-track="name" (feedback links, FAQ presets).
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-track]");
+    if (el) track(el.dataset.track);
+  });
+}
+
+/** Keep the "Report it" link prefilled with the current calculator settings. */
+function updateFeedbackLinks() {
+  const params = new URLSearchParams({ template: "wrong-estimate.yml", link: location.href });
+  $("report-link").href = `${GITHUB}/issues/new?${params}`;
 }
 
 function checkOk(response) {
@@ -185,6 +217,7 @@ function update() {
   renderDataWarning(model, gpu);
   renderTable(model, settings, gpu);
   saveToUrl();
+  updateFeedbackLinks();
 }
 
 function renderVerdict(estimate, verdict, gpu) {
