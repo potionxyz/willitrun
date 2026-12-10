@@ -649,7 +649,7 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
 // 1. Copy the calculator itself.
-for (const item of ["index.html", "style.css", "favicon.svg", "og-image.png", ".nojekyll", "src", "data"]) {
+for (const item of ["index.html", "style.css", "favicon.svg", "og-image.png", ".nojekyll", "src", "data", "google5a0d3b569049f53f.html"]) {
   if (existsSync(join(ROOT, item))) cpSync(join(ROOT, item), join(OUT, item), { recursive: true });
 }
 
