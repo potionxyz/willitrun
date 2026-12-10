@@ -147,6 +147,7 @@
         </div>
       </div>
       <p id="data-warning" class="muted small" hidden></p>
+      <p class="feedback small"><a id="report-link" data-track="feedback/report" href="https://github.com/potionxyz/willitrun/issues/new?template=wrong-estimate.yml">Measured something different? Report it</a><span aria-hidden="true"> · </span><a data-track="feedback/request" href="https://github.com/potionxyz/willitrun/issues/new?template=add-model-or-gpu.yml">Missing a model or GPU? Ask for it</a></p>
     </section>
 
     <section class="card tool" aria-labelledby="compare-heading">
@@ -194,22 +195,22 @@
 
       <details>
         <summary><h3>How much VRAM do I need for FLUX.1?</h3></summary>
-        <p>FLUX.1 [dev] has 11.9 billion parameters: about <strong>23.8 GB at FP16</strong>, <strong>11.9 GB at FP8</strong> and <strong>6.7 GB as a Q4 GGUF</strong>. On top of that comes the T5-XXL text encoder (9.8 GB at FP16, 4.9 GB at FP8) unless it's unloaded before generating. On a 12 GB card like the RTX 4070, FP8 needs partial offloading, but a <a href="?model=flux1-dev&amp;precision=q4&amp;gpu=rtx-4070&amp;width=1024&amp;height=1024&amp;encoder-precision=fp8&amp;unload=1">Q4 GGUF fits at 1024×1024</a>.</p>
+        <p>FLUX.1 [dev] has 11.9 billion parameters: about <strong>23.8 GB at FP16</strong>, <strong>11.9 GB at FP8</strong> and <strong>6.7 GB as a Q4 GGUF</strong>. On top of that comes the T5-XXL text encoder (9.8 GB at FP16, 4.9 GB at FP8) unless it's unloaded before generating. On a 12 GB card like the RTX 4070, FP8 needs partial offloading, but a <a data-track="faq/preset" href="?model=flux1-dev&amp;precision=q4&amp;gpu=rtx-4070&amp;width=1024&amp;height=1024&amp;encoder-precision=fp8&amp;unload=1">Q4 GGUF fits at 1024×1024</a>.</p>
       </details>
 
       <details>
         <summary><h3>Can I run Wan 2.1 14B on 12 GB of VRAM?</h3></summary>
-        <p>Only with quantisation or offloading. Wan 2.1 14B's weights are 28.6 GB at FP16 and 14.3 GB at FP8, both more than 12 GB. A <a href="?model=wan21-t2v-14b&amp;precision=q4&amp;gpu=rtx-4070&amp;width=832&amp;height=480&amp;frames=81&amp;encoder-precision=default&amp;unload=1">Q4 GGUF at 832×480, 81 frames</a> is estimated at about 11.8 GB, which is very tight. A 24 GB card such as the RTX 3090 or 4090, or a rented GPU, is the comfortable option.</p>
+        <p>Only with quantisation or offloading. Wan 2.1 14B's weights are 28.6 GB at FP16 and 14.3 GB at FP8, both more than 12 GB. A <a data-track="faq/preset" href="?model=wan21-t2v-14b&amp;precision=q4&amp;gpu=rtx-4070&amp;width=832&amp;height=480&amp;frames=81&amp;encoder-precision=default&amp;unload=1">Q4 GGUF at 832×480, 81 frames</a> is estimated at about 11.8 GB, which is very tight. A 24 GB card such as the RTX 3090 or 4090, or a rented GPU, is the comfortable option.</p>
       </details>
 
       <details>
         <summary><h3>Can I run Wan 2.2 on 12 GB of VRAM?</h3></summary>
-        <p>Wan 2.2 T2V A14B only with quantisation. It uses two 14.3B experts, one after the other, so only one needs to be in VRAM, but each is 14.3 GB even at FP8. A <a href="?model=wan22-t2v-a14b&amp;precision=q4&amp;gpu=rtx-4070&amp;width=832&amp;height=480&amp;frames=81&amp;encoder-precision=default&amp;unload=1">Q4 GGUF at 832×480, 81 frames</a> is estimated at about 11.8 GB on an RTX 4070, which is very tight, and you need enough system RAM to hold the idle expert. Wan 2.2 TI2V 5B is lighter: 10 GB of weights at FP16 and about 5.3 GB at Q8, though decoding a 720p, 121-frame clip adds several GB.</p>
+        <p>Wan 2.2 T2V A14B only with quantisation. It uses two 14.3B experts, one after the other, so only one needs to be in VRAM, but each is 14.3 GB even at FP8. A <a data-track="faq/preset" href="?model=wan22-t2v-a14b&amp;precision=q4&amp;gpu=rtx-4070&amp;width=832&amp;height=480&amp;frames=81&amp;encoder-precision=default&amp;unload=1">Q4 GGUF at 832×480, 81 frames</a> is estimated at about 11.8 GB on an RTX 4070, which is very tight, and you need enough system RAM to hold the idle expert. Wan 2.2 TI2V 5B is lighter: 10 GB of weights at FP16 and about 5.3 GB at Q8, though decoding a 720p, 121-frame clip adds several GB.</p>
       </details>
 
       <details>
         <summary><h3>Does FLUX.2 [dev] fit on an RTX 4090?</h3></summary>
-        <p>Not at FP8. FLUX.2 [dev] has 32.2 billion parameters, so its weights alone are 32.2 GB at FP8, more than 24 GB. Its Mistral Small text encoder is another 17.8 GB at BF16, though ComfyUI unloads it before generating. A <a href="?model=flux2-dev&amp;precision=q4&amp;gpu=rtx-4090&amp;width=1024&amp;height=1024&amp;encoder-precision=q4&amp;unload=1">Q4 GGUF at 1024×1024</a> is estimated at about 20.7 GB, which fits. FLUX.2 [klein] 4B is the small option: it fits comfortably on 12 GB cards.</p>
+        <p>Not at FP8. FLUX.2 [dev] has 32.2 billion parameters, so its weights alone are 32.2 GB at FP8, more than 24 GB. Its Mistral Small text encoder is another 17.8 GB at BF16, though ComfyUI unloads it before generating. A <a data-track="faq/preset" href="?model=flux2-dev&amp;precision=q4&amp;gpu=rtx-4090&amp;width=1024&amp;height=1024&amp;encoder-precision=q4&amp;unload=1">Q4 GGUF at 1024×1024</a> is estimated at about 20.7 GB, which fits. FLUX.2 [klein] 4B is the small option: it fits comfortably on 12 GB cards.</p>
       </details>
 
       <details>

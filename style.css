@@ -383,3 +383,8 @@ main > .muted.small { margin-top: var(--section); padding-top: 1.25rem; border-t
 .page-head > p { max-width: 62ch; }
 .bar-capacity.edge::after { transform: translateX(-100%); margin-left: -4px; }
 tr.clickable:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Feedback links under results and at the end of generated pages */
+.feedback { margin: 1rem 0 0; color: var(--n-7); }
+main > .feedback { margin-top: var(--section); padding-top: 1.25rem; border-top: 1px solid var(--n-3); }
+main > .feedback + .muted.small { margin-top: 0.75rem; padding-top: 0; border-top: none; }

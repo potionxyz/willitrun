@@ -31,7 +31,7 @@ Most VRAM calculators only cover LLMs. Very few handle image and video models, w
 
 ## Privacy
 
-The site counts visits with [GoatCounter](https://www.goatcounter.com), which uses no cookies and stores no personal data. There's no other tracking.
+The site counts visits with [GoatCounter](https://www.goatcounter.com), which uses no cookies and stores no personal data. It also counts a few anonymous events: which model, precision and GPU are picked in the calculator, table sorting, and clicks on the feedback links. That shows which models and GPUs people care about, so they get improved first. There's no other tracking.
 
 ## Running it locally
 
