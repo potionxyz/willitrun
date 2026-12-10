@@ -161,6 +161,23 @@ These are **estimates, not guarantees**. Known gaps:
 - Rental prices change daily, and Vast.ai is a marketplace with constantly moving prices. Always check before renting.
 - Data entries marked `"verified": false` haven't been checked against a primary source yet.
 
+### Unverified values
+
+Everything else was checked against an official source (NVIDIA whitepapers and datasheets, official model configs, Hugging Face parameter counts or weight-file headers). These values weren't, and the site shows a warning when you pick one:
+
+| Entry | Unverified values | Why |
+|---|---|---|
+| HunyuanVideo (original) | 12.82B parameters, VAE 0.246B, text encoder 8.03B | Worked out from checkpoint file sizes; the paper only says "over 13B" |
+| RTX 3060 12GB | 360 GB/s bandwidth, 25.5 TFLOPS | Not in any NVIDIA document we could read; calculated from SMs × clock |
+| RTX 4060 Ti 16GB | 288 GB/s, 44.1 TFLOPS | Same |
+| RTX 4060 8GB | 272 GB/s, 30.2 TFLOPS | Same |
+| RTX 3060 Ti 8GB | 448 GB/s, 32.4 TFLOPS | Same |
+| RTX 4070 Super 12GB | 504 GB/s, 71.0 TFLOPS | Same |
+| RTX 4070 Ti Super 16GB | 672 GB/s, 88.2 TFLOPS | Same |
+| RTX 5060 Ti 16GB | 448 GB/s, 47.4 TFLOPS | Same |
+
+VRAM for every GPU is verified. If you can point to an official source for any of these, please [send a fix](CONTRIBUTING.md).
+
 If your real-world numbers differ, please open an issue with your model, settings, GPU and measured peak VRAM. That's how the constants get better.
 
 ## Adding a model or GPU
