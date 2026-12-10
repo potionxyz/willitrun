@@ -8,6 +8,8 @@
 //   /gpus/                        list of GPUs
 //   /gpus/<gpu>/                  "What AI models can the <gpu> run?"
 //   /can-i-run/<model>/<gpu>/     "Can I run <model> on <gpu>?"
+//   /best-for/                    VRAM sizes
+//   /best-for/<N>gb/              "Which AI models run on <N> GB of VRAM?"
 //   /sitemap.xml
 //
 // Why: people search for exact questions like "can I run Wan 2.1 on an RTX
@@ -164,6 +166,17 @@ function cheapestRental(model, precision) {
 }
 const comboPath = (model, gpu) => `can-i-run/${model.id}/${gpu.id}/`;
 
+/** schema.org FAQPage from [[question, plain-text answer], ...]. */
+const faqLd = (qas) => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: qas.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+});
+
+/** Every VRAM size among the GPUs, smallest first. */
+const VRAM_SIZES = [...new Set(gpus.map((g) => g.vram_gb))].sort((a, b) => a - b);
+const bestForPath = (vram) => `best-for/${vram}gb/`;
+
 // ---------------------------------------------------------------------------
 // Page shell shared by every generated page
 // ---------------------------------------------------------------------------
@@ -172,7 +185,7 @@ const comboPath = (model, gpu) => `can-i-run/${model.id}/${gpu.id}/`;
  * @param path   page path relative to the site root, e.g. "models/flux1-dev/"
  * @param crumbs [[label, path], ...] for breadcrumbs (last one = this page)
  */
-function page({ path, title, description, crumbs, body }) {
+function page({ path, title, description, crumbs, body, extraLd = [] }) {
   const depth = path.split("/").filter(Boolean).length;
   const rel = "../".repeat(depth) || "./";
   const url = `${BASE_URL}/${path}`;
@@ -215,7 +228,8 @@ function page({ path, title, description, crumbs, body }) {
   <meta property="og:image" content="${BASE_URL}/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${JSON.stringify(breadcrumbLd)}</script>
-  <link rel="stylesheet" href="${rel}style.css">
+${extraLd.map((ld) => `  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
+`).join("")}  <link rel="stylesheet" href="${rel}style.css">
   <!-- Privacy-friendly visit counter (no cookies): https://willitrun.goatcounter.com -->
   <script data-goatcounter="https://willitrun.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
   <script>
@@ -348,6 +362,7 @@ function comboPage(model, gpu) {
     path,
     title: `Can I run ${model.name} on ${article}? | willitrun`,
     description: answer,
+    extraLd: [faqLd([[`Can I run ${model.name} on ${article}?`, answer]])],
     crumbs: [
       ["Home", ""],
       [model.name, `models/${model.id}/`],
@@ -571,7 +586,8 @@ function gpuPage(gpu) {
     <section class="page-head prose">
       <h1>What AI models can the ${esc(gpu.name)} run?</h1>
       <p>The ${esc(gpu.name)} has <strong>${gpu.vram_gb} GB of VRAM</strong>, ${gpu.bandwidth_gbps} GB/s of memory bandwidth and about ${gpu.fp16_tflops} FP16 tensor TFLOPS.
-      It fits ${fitsAtFp16.length} of the ${models.length} models we track at full FP16 precision, and ${fitsAtQ4.length} at Q4.</p>
+      It fits ${fitsAtFp16.length} of the ${models.length} models we track at full FP16 precision, and ${fitsAtQ4.length} at Q4.
+      See also: <a href="${rel}${bestForPath(gpu.vram_gb)}">the best AI models for ${gpu.vram_gb} GB of VRAM</a>.</p>
     </section>
 
     <section class="section">
@@ -589,6 +605,112 @@ function gpuPage(gpu) {
     </section>
     <p class="muted small">Specs source: <a href="${esc(gpu.source)}">${esc(gpu.source)}</a></p>
     ${unverifiedNote(gpu)}`,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// "Best for N GB" pages: what runs on a given amount of VRAM
+// ---------------------------------------------------------------------------
+
+/** For each model: the best precision that fits `vram` GB, or the cheapest rental if none. */
+function bestForRows(vram) {
+  const card = { vram_gb: vram };
+  return models.map((model) => {
+    const results = PRECISIONS.map((precision) => {
+      const estimate = estimateVram(model, defaultSettings(model, precision));
+      return { precision, estimate, verdict: getVerdict(estimate, card) };
+    });
+    return { model, best: bestFit(results), q4: results.at(-1) };
+  });
+}
+
+function bestForSummary(vram, rows) {
+  const fit = rows.filter((r) => r.best);
+  const full = fit.filter((r) => r.best.precision === "fp16");
+  return { fit, full, text: `On ${vram} GB of VRAM you can run ${fit.length} of ${models.length} popular AI models${full.length ? ` (${full.length} at full FP16 precision)` : ""}` };
+}
+
+function bestForPage(vram) {
+  const path = bestForPath(vram);
+  const rows = bestForRows(vram);
+  const { fit, text } = bestForSummary(vram, rows);
+  const cards = gpus.filter((g) => g.vram_gb === vram);
+  // Two examples per type: the largest models that fit (most impressive answer).
+  const names = (type) =>
+    fit.filter((r) => r.model.type === type).sort((a, b) => b.model.params_b - a.model.params_b).slice(0, 2).map((r) => r.model.name);
+  const examples = [["image", "image"], ["video", "video"], ["llm", "LLM"]]
+    .filter(([t]) => names(t).length)
+    .map(([t, label]) => `${names(t).join(" and ")} (${label})`);
+  const description = `${text}${examples.length ? `, including ${examples.join(", ")}` : ""}.`;
+  const i = VRAM_SIZES.indexOf(vram);
+  const neighbours = [VRAM_SIZES[i - 1], VRAM_SIZES[i + 1]].filter(Boolean);
+
+  const table = (type, rel) => {
+    const typeRows = rows.filter((r) => r.model.type === type);
+    if (!typeRows.length) return "";
+    return `<section class="section">
+      <h2>${TYPE_LABELS[type]} models</h2>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Model</th><th>Best precision</th><th>VRAM used</th><th>Verdict</th></tr></thead>
+        <tbody>${typeRows
+          .map(({ model, best, q4 }) => {
+            const name = `<a href="${rel}models/${model.id}/">${esc(model.name)}</a>${
+              type === "video" ? ` <span class="muted small">${esc(workloadText(model))}</span>` : ""
+            }`;
+            if (best) {
+              const link = cards[0] ? `<a href="${rel}${comboPath(model, cards[0])}">${pill(best.verdict.status)}</a>` : pill(best.verdict.status);
+              return `<tr><td>${name}</td><td>${PRECISION_LABELS[best.precision]}</td><td class="num">${gb(best.estimate.totalGB)}</td><td>${link}</td></tr>`;
+            }
+            const rent = cheapestRental(model, "q4");
+            const note = rent ? ` <span class="muted small">rent ${esc(withArticle(rent.gpu.name))} ≈ ${usd(rent.price)}/h</span>` : "";
+            return `<tr><td>${name}</td><td>—</td><td class="num">${gb(q4.estimate.totalGB)} at Q4</td><td>${pill("wont-fit")}${note}</td></tr>`;
+          })
+          .join("")}</tbody>
+      </table></div>
+    </section>`;
+  };
+
+  return page({
+    path,
+    title: `Best AI models for ${vram} GB VRAM: image, video & LLM | willitrun`,
+    description,
+    crumbs: [
+      ["Home", ""],
+      ["By VRAM", "best-for/"],
+      [`${vram} GB`, path],
+    ],
+    extraLd: [faqLd([[`What AI models can I run on ${vram} GB of VRAM?`, description]])],
+    body: (rel) => `
+    <section class="page-head prose">
+      <h1>Which AI models run on ${vram} GB of VRAM?</h1>
+      <p>${esc(text)}. Each row shows the highest precision that fits with the model's default settings${
+        rows.some((r) => r.model.type !== "llm") ? " (image and video models with the text encoder unloaded, as ComfyUI does)" : ""
+      }.</p>
+      <p>GPUs with ${vram} GB: ${cards.map((g) => `<a href="${rel}gpus/${g.id}/">${esc(g.name)}</a>`).join(", ")}.</p>
+    </section>
+    ${["image", "video", "llm"].map((t) => table(t, rel)).join("\n")}
+    <p class="muted small">Other sizes: ${neighbours.map((v) => `<a href="${rel}${bestForPath(v)}">${v} GB</a>`).join(" · ")} · <a href="${rel}best-for/">all sizes</a>. For other resolutions, frame counts or context lengths, <a href="${rel}">use the calculator</a>.</p>`,
+  });
+}
+
+function bestForIndex() {
+  const path = "best-for/";
+  return page({
+    path,
+    title: "Which AI models can I run? By VRAM: 8 GB to 141 GB | willitrun",
+    description: `Which image, video and LLM models run on 8, 12, 16, 24, 32, 48 and 80 GB of VRAM, at the best precision that fits.`,
+    crumbs: [
+      ["Home", ""],
+      ["By VRAM", path],
+    ],
+    body: (rel) => `
+    <section class="page-head prose">
+      <h1>Which AI models can I run, by VRAM</h1>
+      <ul class="link-list">${VRAM_SIZES.map((v) => {
+        const { fit } = bestForSummary(v, bestForRows(v));
+        return `<li><a href="${rel}${bestForPath(v)}">Best AI models for ${v} GB</a> <span class="muted">${fit.length} of ${models.length} models fit</span></li>`;
+      }).join("")}</ul>
+    </section>`,
   });
 }
 
@@ -668,9 +790,20 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
 // 1. Copy the calculator itself.
-for (const item of ["index.html", "style.css", "favicon.svg", "og-image.png", ".nojekyll", "src", "data", "google5a0d3b569049f53f.html"]) {
+for (const item of ["style.css", "favicon.svg", "og-image.png", ".nojekyll", "src", "data", "google5a0d3b569049f53f.html"]) {
   if (existsSync(join(ROOT, item))) cpSync(join(ROOT, item), join(OUT, item), { recursive: true });
 }
+
+// The homepage's FAQ also goes into FAQPage structured data, built from the
+// <details> in index.html so the two never disagree.
+const plain = (html) => html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+const home = readFileSync(join(ROOT, "index.html"), "utf8");
+const homeFaq = [...home.matchAll(/<summary><h3>(.*?)<\/h3><\/summary>\s*<p>([\s\S]*?)<\/p>/g)].map((m) => [plain(m[1]), plain(m[2])]);
+if (homeFaq.length < 5) throw new Error(`Expected the homepage FAQ, found ${homeFaq.length} questions`);
+writeFileSync(
+  join(OUT, "index.html"),
+  home.replace("</head>", `  <script type="application/ld+json">${JSON.stringify(faqLd(homeFaq)).replace(/</g, "\\u003c")}</script>\n</head>`)
+);
 
 // 2. Generate pages, remembering every URL for the sitemap.
 const urls = [{ path: "", lastmod: dataChecked }];
@@ -681,6 +814,8 @@ const add = (path, html, lastmod) => {
 
 add("models/", modelsIndex(), dataChecked);
 add("gpus/", gpusIndex(), dataChecked);
+add("best-for/", bestForIndex(), dataChecked);
+for (const v of VRAM_SIZES) add(bestForPath(v), bestForPage(v), dataChecked);
 for (const m of models) add(`models/${m.id}/`, modelPage(m), maxDate(m.checked, ...gpus.map(gpuChecked)));
 for (const g of gpus) add(`gpus/${g.id}/`, gpuPage(g), maxDate(gpuChecked(g), ...models.map((m) => m.checked)));
 for (const m of models) for (const g of gpus) add(comboPath(m, g), comboPage(m, g), maxDate(m.checked, gpuChecked(g)));
@@ -704,6 +839,7 @@ Estimates count weights at FP16/FP8/Q8/Q4, text encoders, the VAE, activations o
 - [Calculator](${BASE_URL}/): pick a model, precision, GPU, resolution/frames or context length
 - [All models](${BASE_URL}/models/): VRAM by precision for every model
 - [All GPUs](${BASE_URL}/gpus/): which models each GPU can run, with rental prices
+- [By VRAM](${BASE_URL}/best-for/): which models run on 8, 12, 16, 24, 32, 48 or 80 GB, at the best precision that fits
 
 ## Models
 ${models.map((m) => `- [${m.name.replace(/[[\]]/g, "\\$&")} VRAM requirements](${BASE_URL}/models/${m.id}/): ${TYPE_LABELS[m.type].toLowerCase()} model, ${m.params_b}B parameters`).join("\n")}
