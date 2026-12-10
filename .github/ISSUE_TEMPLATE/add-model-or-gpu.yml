@@ -1,0 +1,27 @@
+name: Add a model or GPU
+description: Ask for a model or GPU to be added to the calculator
+labels: ["data"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What should be added?
+      options: [Model, GPU]
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      placeholder: e.g. LTX-2, RTX 3080 12GB
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source
+      description: Hugging Face repo, model config, or the maker's spec page. Numbers need a source (see CONTRIBUTING.md).
+  - type: textarea
+    id: why
+    attributes:
+      label: Anything else

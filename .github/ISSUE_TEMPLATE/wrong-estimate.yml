@@ -1,0 +1,34 @@
+name: VRAM estimate is wrong
+description: Your measured VRAM (or speed) doesn't match the calculator
+labels: ["accuracy"]
+body:
+  - type: markdown
+    attributes:
+      value: Real measurements are how the estimates get better. Thanks for sending one!
+  - type: input
+    id: link
+    attributes:
+      label: Calculator link
+      description: Copy the URL from the calculator; it includes your settings.
+      placeholder: https://potionxyz.github.io/willitrun/?model=flux1-dev&precision=fp8&gpu=rtx-4070
+    validations:
+      required: true
+  - type: input
+    id: measured
+    attributes:
+      label: Measured peak VRAM (GB)
+      description: For example from nvidia-smi, ComfyUI's log or torch.cuda.max_memory_allocated().
+    validations:
+      required: true
+  - type: input
+    id: software
+    attributes:
+      label: Software and version
+      placeholder: ComfyUI 0.4.x / diffusers 0.36 / llama.cpp b6000
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Anything else
+      description: Workflow, launch flags (e.g. --lowvram), batch size, LoRAs or ControlNets, tiled VAE, etc.

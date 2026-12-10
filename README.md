@@ -178,7 +178,7 @@ Everything else was checked against an official source (NVIDIA whitepapers and d
 
 VRAM for every GPU is verified. If you can point to an official source for any of these, please [send a fix](CONTRIBUTING.md).
 
-If your real-world numbers differ, please open an issue with your model, settings, GPU and measured peak VRAM. That's how the constants get better.
+If your real-world numbers differ, please [report it](https://github.com/potionxyz/willitrun/issues/new?template=wrong-estimate.yml) with your settings and measured peak VRAM. That's how the constants get better.
 
 ## Adding a model or GPU
 
