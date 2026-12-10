@@ -207,6 +207,8 @@ function page({ path, title, description, crumbs, body }) {
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${JSON.stringify(breadcrumbLd)}</script>
   <link rel="stylesheet" href="${rel}style.css">
+  <!-- Privacy-friendly visit counter (no cookies): https://willitrun.goatcounter.com -->
+  <script data-goatcounter="https://willitrun.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
   <script>
     // Apply the theme saved by the calculator's dark-mode toggle.
     const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t;

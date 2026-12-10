@@ -29,6 +29,10 @@ I run open-source image and video models in ComfyUI. My PC has an RTX 4070 with 
 
 Most VRAM calculators only cover LLMs. Very few handle image and video models, with their text encoders, VAEs, resolutions and frame counts, and almost none compare rental prices. This tool is my attempt to fill that gap.
 
+## Privacy
+
+The site counts visits with [GoatCounter](https://www.goatcounter.com), which uses no cookies and stores no personal data. There's no other tracking.
+
 ## Running it locally
 
 The page loads its data with `fetch()`, which browsers block for files opened straight from disk. Start any static server in the project folder instead:
