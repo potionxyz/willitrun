@@ -166,6 +166,19 @@ test("diffusion speed uses FP16 TFLOPS", () => {
   assert.equal(s.tokensPerSecond, null);
 });
 
+test("FP8 speed line: FP8 cards use FP8 TFLOPS, Ampere falls back to FP16", () => {
+  const est = estimateVram(flux, { precision: "fp8", width: 1024, height: 1024 });
+  const ref = gpu(12, { fp16_tflops: 50, fp8_tflops: 100 });
+  const ada = relativeSpeed(flux, est, gpu(24, { fp16_tflops: 150, fp8_tflops: 300 }), ref, "fp8");
+  close(ada.ratio, 3); // main figure stays FP16-based
+  close(ada.fp8.ratio, 3);
+  assert.equal(ada.fp8.supported, true);
+  const ampere = relativeSpeed(flux, est, gpu(24, { fp16_tflops: 150, fp8_tflops: null }), ref, "fp8");
+  close(ampere.fp8.ratio, 1.5);
+  assert.equal(ampere.fp8.supported, false);
+  assert.equal(relativeSpeed(flux, est, gpu(24, { fp16_tflops: 150 }), ref, "fp16").fp8, null);
+});
+
 test("average price ignores providers with no price", () => {
   close(averagePrice({ prices: { a: { usd_per_hour: 0.5 }, b: { usd_per_hour: 0.3 } } }), 0.4);
   close(averagePrice({ prices: { a: { usd_per_hour: 0.5 }, b: { usd_per_hour: null } } }), 0.5);

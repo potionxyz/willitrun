@@ -7,7 +7,8 @@
     "llm": "LLM only. layers, kv_heads, head_dim (for the KV cache), max_context",
     "verified": "true only if every number was checked against a primary source",
     "notes": "Where each value came from, and which are unverified. 'File size' means: size of the official weight file / bytes per parameter of its stored precision.",
-    "checked": "Date the numbers were last checked against their sources (used for sitemap lastmod)"
+    "checked": "Date the numbers were last checked against their sources (used for sitemap lastmod)",
+    "ram_note": "Optional. Shown with every result for this model. {weights} is replaced by the main model's weight size at the chosen precision."
   },
   "models": [
     {
@@ -349,7 +350,8 @@
       "source": "https://github.com/Wan-Video/Wan2.2/blob/main/wan/configs/wan_t2v_A14B.py",
       "verified": true,
       "notes": "Two 14.29B experts (high-noise and low-noise; each ComfyUI fp16 file is 28.58 GB). Only one runs at a time, so this counts one; the other must fit in system RAM or be reloaded from disk between stages (budget ~14-29 GB of RAM). dim 5120 (low_noise_model/config.json), vae_stride (4, 8, 8) and patch_size (1, 2, 2) from the official config. Uses the Wan 2.1 VAE and umT5-XXL; ComfyUI's official example uses umt5_xxl_fp8_e4m3fn_scaled. Default 1280x720, 81 frames from the official generate.py example.",
-      "checked": "2026-12-09"
+      "checked": "2026-12-09",
+      "ram_note": "Wan 2.2 14B uses two 14B models that take turns (high-noise, then low-noise). Only one is counted in VRAM here. The other waits in system RAM, so you need free RAM for it on top of normal use: about {weights}."
     },
     {
       "id": "wan22-ti2v-5b",

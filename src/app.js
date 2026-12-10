@@ -174,12 +174,13 @@ function update() {
 
   const estimate = estimateVram(model, settings);
   const verdict = getVerdict(estimate, gpu);
-  const speed = relativeSpeed(model, estimate, gpu, refGpu);
+  const speed = relativeSpeed(model, estimate, gpu, refGpu, settings.precision);
 
   renderVerdict(estimate, verdict, gpu);
   renderBar(estimate, gpu);
   renderBreakdown(estimate);
   renderSpeed(speed, verdict, model);
+  renderModelNote(model, estimate);
   renderPrice(gpu);
   renderDataWarning(model, gpu);
   renderTable(model, settings, gpu);
@@ -262,9 +263,31 @@ function renderSpeed(speed, verdict, model) {
     const [lo, hi] = speed.tokensPerSecond;
     detail += ` Roughly ${Math.round(lo)}–${Math.round(hi)} tokens/s when generating (single user).`;
   }
-  if (model.type !== "llm") detail += " FP8 speed-ups on newer cards aren't modelled.";
+  if (speed.fp8) {
+    detail += speed.fp8.supported
+      ? ` If your software uses FP8 maths (e.g. ComfyUI's --fast option): ≈ ${fmtRatio(speed.fp8.ratioRange)} an ${refGpu.name} also using FP8.`
+      : ` This card has no FP8 tensor cores, so against an ${refGpu.name} using FP8 maths (e.g. ComfyUI's --fast) it's ≈ ${fmtRatio(speed.fp8.ratioRange)}.`;
+  } else if (model.type !== "llm") {
+    detail += " Pick FP8 precision to see the speed with FP8 maths on newer cards.";
+  }
   if (verdict.status === "wont-fit") detail += " If it only runs with offloading, it will be far slower than this.";
   $("speed-detail").textContent = detail;
+}
+
+function renderModelNote(model, estimate) {
+  const box = $("model-note");
+  box.hidden = !model.ram_note;
+  if (!model.ram_note) return;
+  const weights = estimate.items.find((i) => i.kind === "weights")?.gb ?? 0;
+  box.textContent = model.ram_note.replace("{weights}", fmtGB(weights));
+}
+
+/** Short source label for the table, e.g. "RunPod + Vast.ai" or "Vast.ai". */
+function priceSources(gpu) {
+  return Object.entries(gpu.prices ?? {})
+    .filter(([, p]) => p.usd_per_hour !== null)
+    .map(([k]) => PROVIDER_NAMES[k] ?? k)
+    .join(" + ");
 }
 
 function renderPrice(gpu) {
@@ -309,10 +332,21 @@ function renderTable(model, settings, selectedGpu) {
     ...rows.map(({ gpu, verdict, speed, pricePerHour }) => {
       const tr = document.createElement("tr");
       tr.className = "clickable" + (gpu.id === selectedGpu.id ? " selected" : "");
-      tr.addEventListener("click", () => {
+      const select = () => {
         $("gpu").value = gpu.id;
         update();
         $("result-heading").scrollIntoView({ behavior: "smooth", block: "center" });
+      };
+      // Rows are clickable, so make them reachable and usable by keyboard too.
+      tr.tabIndex = 0;
+      tr.setAttribute("aria-label", `Select ${gpu.name}`);
+      if (gpu.id === selectedGpu.id) tr.setAttribute("aria-current", "true");
+      tr.addEventListener("click", select);
+      tr.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          select();
+        }
       });
       const cells = [
         gpu.name,
@@ -320,7 +354,7 @@ function renderTable(model, settings, selectedGpu) {
         verdict.headroomGB >= 0 ? `+${fmtGB(verdict.headroomGB)}` : `−${fmtGB(-verdict.headroomGB)}`,
         null, // verdict pill, filled below
         `${stars(speed.rating)} ${fmtRatio(speed.ratioRange)}`,
-        pricePerHour === null ? "—" : fmtUSD(pricePerHour),
+        pricePerHour === null ? "—" : `${fmtUSD(pricePerHour)} · ${priceSources(gpu)}`,
       ];
       cells.forEach((text, i) => {
         const td = document.createElement("td");

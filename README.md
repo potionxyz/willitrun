@@ -147,7 +147,7 @@ When something won't fit, the tool checks whether overhead + activations + 25% o
 ### 6. Speed (relative, approximate)
 
 - **LLMs** are limited by memory bandwidth, because every generated token reads all the weights once: `tokens/s ≈ bandwidth ÷ (weights + KV cache) × 50–80%`.
-- **Image/video** models are limited by compute, so the tool compares theoretical FP16 tensor TFLOPS.
+- **Image/video** models are limited by compute, so the tool compares theoretical FP16 tensor TFLOPS. When you pick FP8, it also shows the speed if your software does the maths in FP8 (for example ComfyUI's `--fast` option), using FP8 tensor TFLOPS. RTX 30-series and other Ampere cards have no FP8 tensor cores, so they stay at their FP16 speed and fall behind.
 
 Speed is shown relative to an RTX 4070, as a range and a 1–5 rating, never as one precise number.
 
@@ -159,7 +159,7 @@ These are **estimates, not guarantees**. Known gaps:
 - Real software varies: ComfyUI, diffusers, llama.cpp, vLLM and others all manage memory differently. Tiled VAE decoding, attention kernels and memory fragmentation all change the real number.
 - Classifier-free guidance (running a positive and negative prompt as a batch of 2) can roughly double activations. This isn't modelled.
 - Batch size is fixed at 1. LoRAs and ControlNets aren't included.
-- FP8 speed-ups on Ada/Hopper/Blackwell cards aren't reflected in the speed estimate.
+- The FP8 speed line assumes the full theoretical FP8 throughput; real FP8 gains in ComfyUI are usually smaller.
 - Speed from TFLOPS or bandwidth alone ignores software efficiency, so cards can be mis-ranked by ±30% or more.
 - Your desktop and other apps also use some VRAM on a consumer card.
 - Rental prices change daily, and Vast.ai is a marketplace with constantly moving prices. Always check before renting.

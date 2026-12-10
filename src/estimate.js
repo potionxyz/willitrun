@@ -285,7 +285,7 @@ export function getVerdict(estimate, gpu) {
  * Returns ranges, never single numbers, because real speed depends heavily on
  * software, attention kernels, FP8 support, drivers and more.
  */
-export function relativeSpeed(model, estimate, gpu, refGpu) {
+export function relativeSpeed(model, estimate, gpu, refGpu, precision = null) {
   const usesBandwidth = model.type === "llm";
   const ratio = usesBandwidth
     ? gpu.bandwidth_gbps / refGpu.bandwidth_gbps
@@ -297,7 +297,18 @@ export function relativeSpeed(model, estimate, gpu, refGpu) {
     ratioRange: SPEED_RANGE_FACTORS.map((f) => ratio * f),
     rating: speedRating(ratio),
     tokensPerSecond: null,
+    fp8: null,
   };
+
+  // FP8 models on image/video: by default most tools upcast FP8 weights to
+  // FP16 for the maths, so the main figure stays FP16-based. If the software
+  // does use FP8 tensor maths (e.g. ComfyUI --fast), cards with FP8 support
+  // roughly double; Ampere cards (fp8_tflops null) can't, so they fall back to
+  // FP16 speed. Compared against the reference GPU also using FP8.
+  if (!usesBandwidth && precision === "fp8" && refGpu.fp8_tflops) {
+    const r = (gpu.fp8_tflops ?? gpu.fp16_tflops) / refGpu.fp8_tflops;
+    result.fp8 = { supported: gpu.fp8_tflops != null, ratio: r, ratioRange: SPEED_RANGE_FACTORS.map((f) => r * f) };
+  }
 
   if (usesBandwidth) {
     // Bytes read per generated token ≈ all weights + the KV cache.
@@ -324,7 +335,7 @@ export function evaluateAll(model, settings, gpus, refGpu) {
   return gpus.map((gpu) => ({
     gpu,
     verdict: getVerdict(estimate, gpu),
-    speed: relativeSpeed(model, estimate, gpu, refGpu),
+    speed: relativeSpeed(model, estimate, gpu, refGpu, settings.precision),
     pricePerHour: averagePrice(gpu),
   }));
 }

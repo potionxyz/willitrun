@@ -140,6 +140,15 @@ function bestFit(results) {
   );
 }
 
+/** The model's ram_note (if any) as a notice, with weight sizes filled in. */
+function ramNoteHtml(model, precisions) {
+  if (!model.ram_note) return "";
+  const sizes = precisions
+    .map((p) => `${gb(estimateVram(model, defaultSettings(model, p)).items.find((i) => i.kind === "weights").gb)} at ${PRECISION_LABELS[p]}`)
+    .join(", ");
+  return `<p class="notice">${esc(model.ram_note.replace("{weights}", sizes))}</p>`;
+}
+
 const pill = (status) => `<span class="pill ${status}">${VERDICT_TEXT[status]}</span>`;
 
 /**
@@ -343,6 +352,7 @@ function comboPage(model, gpu) {
     <section class="page-head">
       <h1>Can I run ${esc(model.name)} on ${esc(article)}?</h1>
       <div class="verdict-row">${pill(status).replace("pill", "verdict")}<span class="answer">${esc(answer)}</span></div>
+      ${ramNoteHtml(model, [shown.precision])}
       <p class="muted small">Assumes ${esc(workloadText(model))}${
         model.type === "llm" ? "" : ", text encoders at the same precision as the model (their usual precision for FP16) and unloaded before generating, as ComfyUI does when VRAM is short"
       }. <a href="${calculatorLink(rel, model, gpu, shown.precision)}">Change the settings in the calculator →</a></p>
@@ -495,6 +505,7 @@ function modelPage(model) {
       <h1>${esc(model.name)} VRAM requirements</h1>
       <p>${parts}</p>
       ${cheapestLead}
+      ${ramNoteHtml(model, ["fp8", "q4"])}
       <p>The figures below assume ${esc(workloadText(model))}. <a href="${rel}?model=${model.id}">Try other settings in the calculator →</a></p>
     </section>
 

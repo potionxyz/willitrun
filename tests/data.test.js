@@ -57,6 +57,7 @@ test("every GPU has specs and dated prices", () => {
     for (const k of ["vram_gb", "bandwidth_gbps", "fp16_tflops"]) {
       assert.ok(isPositive(g[k]), `${where}: ${k}`);
     }
+    assert.ok(g.fp8_tflops === null || (isPositive(g.fp8_tflops) && g.fp8_tflops >= g.fp16_tflops), `${where}: fp8_tflops (null or >= fp16_tflops)`);
     for (const [provider, p] of Object.entries(g.prices)) {
       assert.ok(p.usd_per_hour === null || isPositive(p.usd_per_hour), `${where}: ${provider} price`);
       assert.ok(isDate(p.checked), `${where}: ${provider} checked date must be YYYY-MM-DD`);

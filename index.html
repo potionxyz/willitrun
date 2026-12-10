@@ -126,6 +126,7 @@
         <span id="verdict-detail" class="verdict-detail"></span>
       </div>
       <p id="offload-note" class="notice" hidden></p>
+      <p id="model-note" class="notice" hidden></p>
 
       <div class="bar-wrap">
         <div id="bar" class="bar" role="img"></div>
@@ -165,7 +166,7 @@
       <div class="table-scroll">
         <table id="compare">
           <thead>
-            <tr><th>GPU</th><th>VRAM</th><th>Headroom</th><th>Verdict</th><th>Speed</th><th>$/hour</th></tr>
+            <tr><th>GPU</th><th>VRAM</th><th>Headroom</th><th>Verdict</th><th>Speed</th><th>$/hour (avg.)</th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -203,7 +204,7 @@
 
       <details>
         <summary><h3>Can I run Wan 2.2 on 12 GB of VRAM?</h3></summary>
-        <p>The 14B model only with quantisation. Wan 2.2 A14B uses two 14.3B experts, one after the other, so only one needs to be in VRAM, but each is 14.3 GB even at FP8. A <a href="?model=wan22-t2v-a14b&amp;precision=q4&amp;gpu=rtx-4070&amp;width=832&amp;height=480&amp;frames=81&amp;encoder-precision=default&amp;unload=1">Q4 GGUF at 832×480, 81 frames</a> is estimated at about 11.8 GB on an RTX 4070, which is very tight, and you need enough system RAM to hold the idle expert. The 5B model (TI2V 5B) is lighter: 10 GB of weights at FP16 and about 5.3 GB at Q8, though decoding a 720p, 121-frame clip adds several GB.</p>
+        <p>Wan 2.2 T2V A14B only with quantisation. It uses two 14.3B experts, one after the other, so only one needs to be in VRAM, but each is 14.3 GB even at FP8. A <a href="?model=wan22-t2v-a14b&amp;precision=q4&amp;gpu=rtx-4070&amp;width=832&amp;height=480&amp;frames=81&amp;encoder-precision=default&amp;unload=1">Q4 GGUF at 832×480, 81 frames</a> is estimated at about 11.8 GB on an RTX 4070, which is very tight, and you need enough system RAM to hold the idle expert. Wan 2.2 TI2V 5B is lighter: 10 GB of weights at FP16 and about 5.3 GB at Q8, though decoding a 720p, 121-frame clip adds several GB.</p>
       </details>
 
       <details>
@@ -237,13 +238,13 @@
       <p>See <a href="models/">VRAM requirements for every model</a> at FP16, FP8, Q8 and Q4, or <a href="gpus/">what each GPU can run</a>, from 8 GB cards like the RTX 4060 and 3070 to the RTX 50 series, H200 and RTX PRO 6000. Popular checks:</p>
       <ul class="link-grid">
         <li><a href="can-i-run/flux2-dev/rtx-4090/">Can I run FLUX.2 [dev] on an RTX 4090?<span class="meta">image · 32B</span></a></li>
-        <li><a href="can-i-run/wan22-t2v-a14b/rtx-4070/">Can I run Wan 2.2 14B on an RTX 4070?<span class="meta">video · 14B</span></a></li>
-        <li><a href="can-i-run/wan22-ti2v-5b/rtx-3060-12gb/">Can I run Wan 2.2 5B on an RTX 3060?<span class="meta">video · 5B</span></a></li>
+        <li><a href="can-i-run/wan22-t2v-a14b/rtx-4070/">Can I run Wan 2.2 T2V A14B on an RTX 4070?<span class="meta">video · 14B</span></a></li>
+        <li><a href="can-i-run/wan22-ti2v-5b/rtx-3060-12gb/">Can I run Wan 2.2 TI2V 5B on an RTX 3060?<span class="meta">video · 5B</span></a></li>
         <li><a href="can-i-run/hunyuan-video-15/rtx-4090/">Can I run HunyuanVideo 1.5 on an RTX 4090?<span class="meta">video · 8.3B</span></a></li>
         <li><a href="can-i-run/z-image-turbo/rtx-4070/">Can I run Z-Image Turbo on an RTX 4070?<span class="meta">image · 6.2B</span></a></li>
         <li><a href="can-i-run/flux1-dev/rtx-4070/">Can I run FLUX.1 on an RTX 4070?<span class="meta">image · 12B</span></a></li>
         <li><a href="can-i-run/qwen-image-21/rtx-4090/">Can I run Qwen-Image 2.1 on an RTX 4090?<span class="meta">image · 7.1B</span></a></li>
-        <li><a href="can-i-run/wan22-t2v-a14b/rtx-5070-ti/">Can I run Wan 2.2 14B on an RTX 5070 Ti?<span class="meta">video · 14B</span></a></li>
+        <li><a href="can-i-run/wan22-t2v-a14b/rtx-5070-ti/">Can I run Wan 2.2 T2V A14B on an RTX 5070 Ti?<span class="meta">video · 14B</span></a></li>
         <li><a href="can-i-run/flux1-dev/rtx-3070/">Can I run FLUX.1 on an 8 GB RTX 3070?<span class="meta">image · 12B</span></a></li>
         <li><a href="can-i-run/flux2-dev/rtx-pro-6000/">Can I run FLUX.2 [dev] on an RTX PRO 6000?<span class="meta">image · 32B</span></a></li>
         <li><a href="can-i-run/z-image-turbo/rtx-5060-ti-16gb/">Can I run Z-Image Turbo on an RTX 5060 Ti?<span class="meta">image · 6.2B</span></a></li>
