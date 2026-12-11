@@ -1,9 +1,9 @@
-# Every Monday: fetch current RunPod and Vast.ai prices, and open (or update)
-# a pull request with the changes. A person reviews and merges it; merging
-# deploys the new prices like any other change.
+# Every Monday: fetch current RunPod and Vast.ai prices, run the tests, and
+# commit the new prices straight to main, then redeploy the site. If a source
+# can't be read or a test fails, nothing is committed.
 #
-# Weekly, not daily: Vast.ai medians move a little every day, so a daily run
-# would open a pull request every day for tiny changes.
+# Weekly, not daily: Vast.ai medians move a little every day, and weekly is
+# fresh enough for a rough "cost per hour".
 #
 # Run it by hand any time: Actions tab → "update prices" → Run workflow.
 name: update prices
@@ -14,8 +14,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: write # commit the new prices
+  actions: write # start the deploy workflow afterwards
 
 concurrency:
   group: update-prices
@@ -24,7 +24,6 @@ jobs:
   update:
     runs-on: ubuntu-latest
     env:
-      BRANCH: automated/update-prices
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -38,14 +37,13 @@ jobs:
       - name: Show summary
         run: cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
 
-      # Pull requests opened by this workflow don't trigger the normal test
-      # workflow, so test here before opening one.
+      # Test before committing, so a bad price can't break the live site.
       - name: Test
         run: |
           node --test
           node scripts/generate-pages.js _site
 
-      - name: Open or update the pull request
+      - name: Commit and deploy
         run: |
           if git diff --quiet data/gpus.json; then
             echo "No changes."
@@ -53,16 +51,8 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$BRANCH"
-          git commit -am "Update rental prices ($(date -u +%Y-%m-%d))"
-          git push --force origin "$BRANCH"
-
-          body="$(cat "$RUNNER_TEMP/summary.md")
-
-          ---
-          Opened automatically by \`.github/workflows/update-prices.yml\`. Tests passed. Check anything marked ⚠️, then merge to publish."
-          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number -q '.[0].number')" ]; then
-            gh pr edit "$BRANCH" --title "Update rental prices ($(date -u +%Y-%m-%d))" --body "$body"
-          else
-            gh pr create --head "$BRANCH" --base main --title "Update rental prices ($(date -u +%Y-%m-%d))" --body "$body" --label data
-          fi
+          git commit -am "Update rental prices ($(date -u +%Y-%m-%d))" -m "$(cat "$RUNNER_TEMP/summary.md")"
+          git push origin HEAD:main
+          # Pushes made by this workflow don't trigger other workflows, so
+          # start the deploy explicitly.
+          gh workflow run deploy.yml --ref main

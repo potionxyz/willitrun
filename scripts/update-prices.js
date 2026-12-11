@@ -7,15 +7,16 @@
 //   Vast.ai: the median price of live single-GPU on-demand offers with the
 //            right amount of VRAM, from the public offers API
 //
-// A GitHub Action (.github/workflows/update-prices.yml) runs this every week
-// and opens a pull request with the changes, so a person always reviews
-// prices before they go live.
+// A GitHub Action (.github/workflows/update-prices.yml) runs this every week,
+// runs the tests, and commits the new prices if they pass.
 //
 // Safety rules:
 // - If a source can't be read at all (site down, layout changed), the script
 //   fails loudly instead of wiping prices.
 // - If one GPU has no listing this time, its old price is kept and the
 //   summary says so. A price is only set to null by hand.
+// - A price that jumps above 2.5x or below 0.4x the old one is not applied
+//   (probably a glitch or a strange listing); it's flagged for a human.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -109,6 +110,9 @@ export function summariseVast(offers, vramGB) {
   return { price: Math.round(median(matching.map((o) => o.dph_total)) * 1000) / 1000, count: matching.length };
 }
 
+/** True if a new price is too far from the old one to apply automatically. */
+export const isSuspicious = (oldPrice, newPrice) => oldPrice > 0 && (newPrice / oldPrice > 2.5 || newPrice / oldPrice < 0.4);
+
 export const vastBasis = (count) => (count === 1 ? "only 1 live offer" : `median of ${count} live offers`);
 
 // ---------------------------------------------------------------------------
@@ -152,6 +156,7 @@ async function main() {
   const runpod = await fetchRunpod();
   const changes = []; // [gpu name, provider, old, new]
   const missing = []; // [gpu name, provider]
+  const skipped = []; // [gpu name, provider, old, new]: too big a jump to apply
   let vastErrors = 0;
 
   for (const gpu of data.gpus) {
@@ -163,6 +168,7 @@ async function main() {
     if (ids.runpod) {
       const price = runpod[ids.runpod];
       if (price === undefined) missing.push([gpu.name, "RunPod"]);
+      else if (isSuspicious(rp.usd_per_hour, price)) skipped.push([gpu.name, "RunPod", rp.usd_per_hour, price]);
       else {
         if (price !== rp.usd_per_hour) changes.push([gpu.name, "RunPod", rp.usd_per_hour, price]);
         Object.assign(rp, { usd_per_hour: price, tier: "Secure Cloud", checked: today, verified: true });
@@ -184,6 +190,7 @@ async function main() {
     const vast = summariseVast(offers, gpu.vram_gb);
     const v = gpu.prices.vastai;
     if (!vast) missing.push([gpu.name, "Vast.ai"]);
+    else if (isSuspicious(v.usd_per_hour, vast.price)) skipped.push([gpu.name, "Vast.ai", v.usd_per_hour, vast.price]);
     else {
       if (vast.price !== v.usd_per_hour) changes.push([gpu.name, "Vast.ai", v.usd_per_hour, vast.price]);
       Object.assign(v, { usd_per_hour: vast.price, basis: vastBasis(vast.count), checked: today, verified: true });
@@ -191,10 +198,9 @@ async function main() {
   }
   if (vastErrors === data.gpus.length) throw new Error("Vast.ai: every request failed; is the API down?");
 
-  // Summary (also used as the pull request description).
+  // Summary (also used as the commit message and the Action's run summary).
   const fmt = (n) => (n === null ? "—" : `$${n.toFixed(n < 1 ? 3 : 2)}`);
   const pct = (a, b) => (a ? ` (${b > a ? "+" : ""}${Math.round(((b - a) / a) * 100)}%)` : "");
-  const big = changes.filter(([, , a, b]) => a && Math.abs(b - a) / a >= 0.5);
   const summary = [
     `Prices checked on ${today}: RunPod Secure Cloud list prices and Vast.ai medians of live single-GPU on-demand offers.`,
     "",
@@ -203,11 +209,15 @@ async function main() {
           .map(([g, p, a, b]) => `| ${g} | ${p} | ${fmt(a)} | ${fmt(b)}${pct(a, b)} |`)
           .join("\n")}`
       : "No prices changed. Only the checked dates were updated.",
-    big.length ? `\n⚠️ **Check these by hand** (changed by 50% or more): ${big.map(([g, p]) => `${g} on ${p}`).join(", ")}.` : "",
+    skipped.length
+      ? `\n⚠️ **Not applied, check by hand** (jumped too far): ${skipped.map(([g, p, a, b]) => `${g} on ${p} ${fmt(a)} → ${fmt(b)}`).join(", ")}.`
+      : "",
     missing.length ? `\nNo listing found this time, so the old price was kept: ${missing.map(([g, p]) => `${g} (${p})`).join(", ")}.` : "",
   ].join("\n");
 
   console.log(summary);
+  // Shows as a yellow warning on the GitHub Actions run.
+  if (skipped.length && process.env.GITHUB_ACTIONS) console.log(`::warning::${skipped.length} price(s) not applied; see the run summary.`);
   if (summaryFile) writeFileSync(summaryFile, summary + "\n");
   if (!dryRun) writeFileSync(GPUS_FILE, JSON.stringify(data, null, 2) + "\n");
 }

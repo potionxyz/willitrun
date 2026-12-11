@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PROVIDER_IDS, median, parseRunpod, summariseVast, vastBasis } from "../scripts/update-prices.js";
+import { PROVIDER_IDS, isSuspicious, median, parseRunpod, summariseVast, vastBasis } from "../scripts/update-prices.js";
 
 const { gpus } = JSON.parse(readFileSync(new URL("../data/gpus.json", import.meta.url)));
 
@@ -51,4 +51,11 @@ test("Vast.ai: median of offers with the right VRAM only", () => {
   assert.equal(summariseVast([offer(8, 0.1)], 16), null);
   assert.equal(vastBasis(1), "only 1 live offer");
   assert.equal(vastBasis(12), "median of 12 live offers");
+});
+
+test("prices that jump too far aren't applied automatically", () => {
+  assert.equal(isSuspicious(3.31, 1.98), false); // -40%: a real market move
+  assert.equal(isSuspicious(0.5, 1.5), true); // 3x
+  assert.equal(isSuspicious(1.0, 0.3), true); // -70%
+  assert.equal(isSuspicious(null, 0.5), false); // newly listed
 });
