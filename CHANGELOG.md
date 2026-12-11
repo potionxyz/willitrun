@@ -2,6 +2,9 @@
 
 Each entry: what changed, and why (which signal or problem led to it).
 
+## 2026-12-11
+- **Weekly automatic price updates** (#5). `scripts/update-prices.js` reads RunPod's pricing page and Vast.ai's live offers; a GitHub Action opens a pull request every Monday. *Why:* rental prices change weekly and were going stale; a reviewed PR keeps a person in charge of what goes live.
+
 ## 2026-12-10
 - **"Best AI models for X GB" pages and FAQ structured data** (#11). One page per VRAM size (8 to 141 GB) listing every model at the best precision that fits, or the cheapest rental if none; FAQPage data on the homepage and every "Can I run" page. *Why:* a competitor ranks well with by-VRAM pages, and people search that way ("best image models for 12GB").
 - **Usage events and feedback links** (#3). Anonymous counts of which model, precision and GPU people pick, plus "Report it" / "Ask for it" links on every result. *Why:* no way yet to tell what users want; the next features should be picked from real signals.

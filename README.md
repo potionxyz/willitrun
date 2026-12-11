@@ -17,7 +17,7 @@
 - A VRAM bar that shows where the memory goes: weights, text encoders, VAE, activations / KV cache, overhead
 - A verdict (**Fits**, **Tight**, **Won't fit**) plus a hint when CPU offloading might still work
 - A rough relative speed rating
-- Rental prices from RunPod and Vast.ai, averaged, each with a "last checked" date
+- Rental prices from RunPod and Vast.ai, averaged, each with a "last checked" date and updated automatically every week
 - A table of every GPU that can run your setup, sortable by headroom, speed or price
 - Shareable links (your settings are saved in the URL), dark mode, works on mobile
 - A static page for every model, every GPU and every model + GPU pair (e.g. [Can I run FLUX.1 on an RTX 4070?](https://potionxyz.github.io/willitrun/can-i-run/flux1-dev/rtx-4070/)), generated from the data
@@ -163,7 +163,7 @@ These are **estimates, not guarantees**. Known gaps:
 - The FP8 speed line assumes the full theoretical FP8 throughput; real FP8 gains in ComfyUI are usually smaller.
 - Speed from TFLOPS or bandwidth alone ignores software efficiency, so cards can be mis-ranked by ±30% or more.
 - Your desktop and other apps also use some VRAM on a consumer card.
-- Rental prices change daily, and Vast.ai is a marketplace with constantly moving prices. Always check before renting.
+- Rental prices change daily, and Vast.ai is a marketplace with constantly moving prices. The site refreshes them weekly ([`scripts/update-prices.js`](scripts/update-prices.js)); always check before renting.
 - Data entries marked `"verified": false` haven't been checked against a primary source yet.
 
 ### Unverified values
@@ -199,8 +199,9 @@ src/app.js            UI: reads the form, calls estimate.js, draws results
 data/models.json      model data
 data/gpus.json        GPU specs and rental prices
 scripts/generate-pages.js   builds the static model/GPU pages + sitemap
+scripts/update-prices.js    fetches RunPod and Vast.ai prices into data/gpus.json
 tests/                node --test suites
-.github/workflows/    deploy (test → generate → publish) and PR tests
+.github/workflows/    deploy (test → generate → publish), PR tests, weekly price update
 ```
 
 ## Licence

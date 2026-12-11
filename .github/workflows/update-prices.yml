@@ -1,0 +1,68 @@
+# Every Monday: fetch current RunPod and Vast.ai prices, and open (or update)
+# a pull request with the changes. A person reviews and merges it; merging
+# deploys the new prices like any other change.
+#
+# Weekly, not daily: Vast.ai medians move a little every day, so a daily run
+# would open a pull request every day for tiny changes.
+#
+# Run it by hand any time: Actions tab → "update prices" → Run workflow.
+name: update prices
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-prices
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: automated/update-prices
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch prices
+        run: node scripts/update-prices.js --summary "$RUNNER_TEMP/summary.md"
+
+      - name: Show summary
+        run: cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # Pull requests opened by this workflow don't trigger the normal test
+      # workflow, so test here before opening one.
+      - name: Test
+        run: |
+          node --test
+          node scripts/generate-pages.js _site
+
+      - name: Open or update the pull request
+        run: |
+          if git diff --quiet data/gpus.json; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git commit -am "Update rental prices ($(date -u +%Y-%m-%d))"
+          git push --force origin "$BRANCH"
+
+          body="$(cat "$RUNNER_TEMP/summary.md")
+
+          ---
+          Opened automatically by \`.github/workflows/update-prices.yml\`. Tests passed. Check anything marked ⚠️, then merge to publish."
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number -q '.[0].number')" ]; then
+            gh pr edit "$BRANCH" --title "Update rental prices ($(date -u +%Y-%m-%d))" --body "$body"
+          else
+            gh pr create --head "$BRANCH" --base main --title "Update rental prices ($(date -u +%Y-%m-%d))" --body "$body" --label data
+          fi
