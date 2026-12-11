@@ -21,14 +21,14 @@
         "runpod": {
           "usd_per_hour": null,
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.08,
-          "basis": "median of 8 live offers",
+          "usd_per_hour": 0.078,
+          "basis": "median of 5 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -47,14 +47,14 @@
         "runpod": {
           "usd_per_hour": null,
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.095,
-          "basis": "median of 18 live offers",
+          "usd_per_hour": 0.09,
+          "basis": "median of 16 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -73,14 +73,14 @@
         "runpod": {
           "usd_per_hour": null,
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.097,
-          "basis": "median of 24 live offers",
+          "usd_per_hour": 0.111,
+          "basis": "median of 22 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -99,14 +99,14 @@
         "runpod": {
           "usd_per_hour": null,
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.154,
-          "basis": "median of 33 live offers",
+          "usd_per_hour": 0.143,
+          "basis": "median of 35 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -125,14 +125,14 @@
         "runpod": {
           "usd_per_hour": null,
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.075,
-          "basis": "median of 52 live offers",
+          "usd_per_hour": 0.076,
+          "basis": "median of 56 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -151,14 +151,14 @@
         "runpod": {
           "usd_per_hour": null,
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.129,
+          "usd_per_hour": 0.124,
           "basis": "median of 7 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -171,20 +171,20 @@
       "name": "RTX 4070 Super 12GB",
       "vram_gb": 12,
       "bandwidth_gbps": 504,
-      "fp16_tflops": 71.0,
-      "fp8_tflops": 142.0,
+      "fp16_tflops": 71,
+      "fp8_tflops": 142,
       "prices": {
         "runpod": {
           "usd_per_hour": null,
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.098,
-          "basis": "median of 12 live offers",
+          "usd_per_hour": 0.104,
+          "basis": "median of 10 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -203,14 +203,14 @@
         "runpod": {
           "usd_per_hour": null,
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.148,
-          "basis": "median of 23 live offers",
+          "usd_per_hour": 0.162,
+          "basis": "median of 20 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -229,14 +229,14 @@
         "runpod": {
           "usd_per_hour": null,
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.129,
-          "basis": "median of 25 live offers",
+          "usd_per_hour": 0.123,
+          "basis": "median of 29 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -255,14 +255,14 @@
         "runpod": {
           "usd_per_hour": null,
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.123,
-          "basis": "median of 46 live offers",
+          "usd_per_hour": 0.13,
+          "basis": "median of 48 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -281,14 +281,14 @@
         "runpod": {
           "usd_per_hour": null,
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.169,
-          "basis": "median of 12 live offers",
+          "usd_per_hour": 0.176,
+          "basis": "median of 17 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -307,14 +307,14 @@
         "runpod": {
           "usd_per_hour": null,
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.2,
-          "basis": "median of 45 live offers",
+          "usd_per_hour": 0.202,
+          "basis": "median of 42 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -333,14 +333,14 @@
         "runpod": {
           "usd_per_hour": null,
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.23,
+          "usd_per_hour": 0.249,
           "basis": "median of 10 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -359,14 +359,14 @@
         "runpod": {
           "usd_per_hour": null,
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.246,
-          "basis": "median of 39 live offers",
+          "usd_per_hour": 0.216,
+          "basis": "median of 41 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -386,14 +386,14 @@
           "usd_per_hour": 0.5,
           "tier": "Secure Cloud",
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
           "usd_per_hour": 0.204,
-          "basis": "median of 57 live offers",
+          "basis": "median of 55 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -413,14 +413,14 @@
           "usd_per_hour": 0.89,
           "tier": "Secure Cloud",
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.429,
-          "basis": "median of 56 live offers",
+          "usd_per_hour": 0.42,
+          "basis": "median of 52 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -434,20 +434,20 @@
       "vram_gb": 32,
       "bandwidth_gbps": 1792,
       "fp16_tflops": 209.5,
-      "fp8_tflops": 419.0,
+      "fp8_tflops": 419,
       "prices": {
         "runpod": {
           "usd_per_hour": 1.39,
           "tier": "Secure Cloud",
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.673,
+          "usd_per_hour": 0.615,
           "basis": "median of 64 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -467,14 +467,14 @@
           "usd_per_hour": 0.69,
           "tier": "Secure Cloud",
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.331,
-          "basis": "median of 8 live offers",
+          "usd_per_hour": 0.326,
+          "basis": "median of 9 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -494,14 +494,14 @@
           "usd_per_hour": 0.59,
           "tier": "Secure Cloud",
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.482,
-          "basis": "median of 3 live offers",
+          "usd_per_hour": 0.55,
+          "basis": "median of 5 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -521,14 +521,14 @@
           "usd_per_hour": 0.69,
           "tier": "Secure Cloud",
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.476,
-          "basis": "median of 8 live offers",
+          "usd_per_hour": 0.484,
+          "basis": "median of 9 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -541,21 +541,21 @@
       "name": "RTX 6000 Ada 48GB",
       "vram_gb": 48,
       "bandwidth_gbps": 960,
-      "fp16_tflops": 364.0,
+      "fp16_tflops": 364,
       "fp8_tflops": 728.5,
       "prices": {
         "runpod": {
           "usd_per_hour": 1.09,
           "tier": "Secure Cloud",
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.649,
+          "usd_per_hour": 0.634,
           "basis": "median of 8 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -569,20 +569,20 @@
       "vram_gb": 48,
       "bandwidth_gbps": 864,
       "fp16_tflops": 362,
-      "fp8_tflops": 733.0,
+      "fp8_tflops": 733,
       "prices": {
         "runpod": {
           "usd_per_hour": 1.09,
           "tier": "Secure Cloud",
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 0.737,
-          "basis": "only 1 live offer",
+          "usd_per_hour": 0.729,
+          "basis": "median of 10 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -602,14 +602,14 @@
           "usd_per_hour": 2.19,
           "tier": "Secure Cloud",
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 1.068,
-          "basis": "median of 11 live offers",
+          "usd_per_hour": 1.116,
+          "basis": "median of 13 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -623,20 +623,20 @@
       "vram_gb": 80,
       "bandwidth_gbps": 3350,
       "fp16_tflops": 989.5,
-      "fp8_tflops": 1979.0,
+      "fp8_tflops": 1979,
       "prices": {
         "runpod": {
           "usd_per_hour": 4.39,
           "tier": "Secure Cloud",
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 3.305,
-          "basis": "median of 8 live offers",
+          "usd_per_hour": 2.562,
+          "basis": "median of 4 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -650,20 +650,20 @@
       "vram_gb": 141,
       "bandwidth_gbps": 4800,
       "fp16_tflops": 989.5,
-      "fp8_tflops": 1979.0,
+      "fp8_tflops": 1979,
       "prices": {
         "runpod": {
           "usd_per_hour": 5.29,
           "tier": "Secure Cloud",
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 5.114,
-          "basis": "median of 4 live offers",
+          "usd_per_hour": 4.963,
+          "basis": "median of 5 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
@@ -683,14 +683,14 @@
           "usd_per_hour": 2.69,
           "tier": "Secure Cloud",
           "source": "https://www.runpod.io/pricing",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         },
         "vastai": {
-          "usd_per_hour": 1.469,
-          "basis": "median of 39 live offers",
+          "usd_per_hour": 1.581,
+          "basis": "median of 57 live offers",
           "source": "https://console.vast.ai/api/v0/bundles/",
-          "checked": "2026-12-09",
+          "checked": "2026-12-11",
           "verified": true
         }
       },
