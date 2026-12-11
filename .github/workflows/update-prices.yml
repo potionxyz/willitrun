@@ -1,0 +1,58 @@
+# Every Monday: fetch current RunPod and Vast.ai prices, run the tests, and
+# commit the new prices straight to main, then redeploy the site. If a source
+# can't be read or a test fails, nothing is committed.
+#
+# Weekly, not daily: Vast.ai medians move a little every day, and weekly is
+# fresh enough for a rough "cost per hour".
+#
+# Run it by hand any time: Actions tab → "update prices" → Run workflow.
+name: update prices
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write # commit the new prices
+  actions: write # start the deploy workflow afterwards
+
+concurrency:
+  group: update-prices
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch prices
+        run: node scripts/update-prices.js --summary "$RUNNER_TEMP/summary.md"
+
+      - name: Show summary
+        run: cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # Test before committing, so a bad price can't break the live site.
+      - name: Test
+        run: |
+          node --test
+          node scripts/generate-pages.js _site
+
+      - name: Commit and deploy
+        run: |
+          if git diff --quiet data/gpus.json; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update rental prices ($(date -u +%Y-%m-%d))" -m "$(cat "$RUNNER_TEMP/summary.md")"
+          git push origin HEAD:main
+          # Pushes made by this workflow don't trigger other workflows, so
+          # start the deploy explicitly.
+          gh workflow run deploy.yml --ref main
