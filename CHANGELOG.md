@@ -3,6 +3,7 @@
 Each entry: what changed, and why (which signal or problem led to it).
 
 ## 2026-12-11
+- **5 more models** (#7): FLUX.2 [klein] 9B, LTX-2.3 22B, Qwen3 8B, 14B and 32B, all checked against weight-file headers, configs and ComfyUI's official templates. *Why:* a competitor covers them, and they're among the most-downloaded current models.
 - **Weekly automatic price updates** (#5). `scripts/update-prices.js` reads RunPod's pricing page and Vast.ai's live offers; a GitHub Action runs the tests and commits them every Monday. *Why:* rental prices change weekly and were going stale.
 
 ## 2026-12-10

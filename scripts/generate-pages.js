@@ -723,7 +723,7 @@ function modelsIndex() {
   return page({
     path,
     title: "AI model VRAM requirements: image, video & LLM | willitrun",
-    description: "VRAM requirements for FLUX, SDXL, SD 3.5, Wan 2.1, HunyuanVideo, Llama and Qwen at FP16, FP8, Q8 and Q4, and which GPUs can run each one.",
+    description: "VRAM requirements for FLUX.2, SDXL, Wan 2.2, LTX-2.3, HunyuanVideo, Llama and Qwen3 at FP16, FP8, Q8 and Q4, and which GPUs can run each one.",
     crumbs: [
       ["Home", ""],
       ["Models", path],

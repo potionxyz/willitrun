@@ -10,7 +10,7 @@
 
 ## Features
 
-- Image (SDXL, FLUX.1, FLUX.2 [dev] and [klein], SD 3.5, Z-Image Turbo, Qwen-Image 2.1), video (Wan 2.1, Wan 2.2 14B and 5B, HunyuanVideo, HunyuanVideo 1.5) and LLM (Llama, Qwen) models
+- Image (SDXL, FLUX.1, FLUX.2 [dev] and [klein], SD 3.5, Z-Image Turbo, Qwen-Image 2.1), video (Wan 2.1, Wan 2.2 14B and 5B, HunyuanVideo, HunyuanVideo 1.5, LTX-2.3) and LLM (Llama 3, Qwen2.5, Qwen3) models
 - 26 GPUs: 8–32 GB GeForce cards from the RTX 30, 40 and 50 series, plus rental cards from the L4 and A40 up to the H200 and RTX PRO 6000 (96 GB)
 - FP16/BF16, FP8, Q8 and Q4 precision, with a separate setting for the text encoder
 - Resolution and frame count for image/video; context length for LLMs
@@ -111,7 +111,7 @@ Using *KV* heads matters: modern models use grouped-query attention, so they hav
 
 ### 3. Image/video activations (approximate)
 
-Diffusion models don't work on pixels. The VAE compresses the image (usually 8× per side, 16× for Wan 2.2 5B, HunyuanVideo 1.5 and Qwen-Image 2.1), then the transformer groups latent pixels into tokens (usually 2×2; 1×1 for HunyuanVideo 1.5 and Qwen-Image 2.1). With the usual numbers:
+Diffusion models don't work on pixels. The VAE compresses the image (usually 8× per side, 16× for Wan 2.2 5B, HunyuanVideo 1.5 and Qwen-Image 2.1, 32× for LTX-2.3), then the transformer groups latent pixels into tokens (usually 2×2; 1×1 for HunyuanVideo 1.5, Qwen-Image 2.1 and LTX-2.3). With the usual numbers:
 
 ```
 tokens per frame = (width / (8 × 2)) × (height / (8 × 2))

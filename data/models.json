@@ -129,6 +129,41 @@
       "checked": "2026-12-09"
     },
     {
+      "id": "flux2-klein-9b",
+      "name": "FLUX.2 [klein] 9B",
+      "type": "image",
+      "params_b": 9.079,
+      "components": [
+        {
+          "name": "Qwen3-8B text encoder",
+          "role": "text_encoder",
+          "params_b": 8.19,
+          "default_precision": "fp8"
+        },
+        {
+          "name": "FLUX.2 VAE",
+          "role": "vae",
+          "params_b": 0.084,
+          "default_precision": "fp16"
+        }
+      ],
+      "diffusion": {
+        "hidden_size": 4096,
+        "vae_downscale": 8,
+        "patch_size": 2,
+        "temporal_compression": null,
+        "default_resolution": [
+          1024,
+          1024
+        ]
+      },
+      "llm": null,
+      "source": "https://huggingface.co/black-forest-labs/FLUX.2-klein-9B",
+      "verified": true,
+      "notes": "9.079B from the header of flux-2-klein-9b.safetensors (BF16; also Hugging Face's parameter count for the official repo). hidden_size 4096 from x_embedder [4096, 128]; 8 double + 24 single blocks. Same FLUX.2 VAE and 2x2 latent packing as the 4B (in_channels 128), so one token covers 16x16 pixels: modelled as vae_downscale 8, patch_size 2. Qwen3-8B text encoder 8.19B from ComfyUI's qwen_3_8b.safetensors (16.38 GB BF16) and Hugging Face's count for Qwen/Qwen3-8B. ComfyUI's official template uses flux-2-klein-9b-fp8 and qwen_3_8b_fp8mixed.",
+      "checked": "2026-12-11"
+    },
+    {
       "id": "flux2-dev",
       "name": "FLUX.2 [dev]",
       "type": "image",
@@ -474,6 +509,54 @@
       "checked": "2026-12-09"
     },
     {
+      "id": "ltx23",
+      "name": "LTX-2.3 22B",
+      "type": "video",
+      "params_b": 21.005,
+      "components": [
+        {
+          "name": "Gemma 3 12B text encoder",
+          "role": "text_encoder",
+          "params_b": 12.19,
+          "default_precision": "fp8"
+        },
+        {
+          "name": "Text projection (connectors)",
+          "role": "other",
+          "params_b": 1.156,
+          "default_precision": "fp16"
+        },
+        {
+          "name": "LTX-2.3 video VAE",
+          "role": "vae",
+          "params_b": 0.726,
+          "default_precision": "fp16"
+        },
+        {
+          "name": "Audio VAE + vocoder",
+          "role": "other",
+          "params_b": 0.182,
+          "default_precision": "fp16"
+        }
+      ],
+      "diffusion": {
+        "hidden_size": 4096,
+        "vae_downscale": 32,
+        "patch_size": 1,
+        "temporal_compression": 8,
+        "default_resolution": [
+          1280,
+          720
+        ],
+        "default_frames": 121
+      },
+      "llm": null,
+      "source": "https://huggingface.co/Lightricks/LTX-2.3",
+      "verified": true,
+      "notes": "Counted from the header of ltx-2.3-22b-dev.safetensors (23.07B in total): video + audio transformer 21.005B (14.866B video/shared + 6.139B audio), text_embedding_projection 1.156B, video VAE 0.726B, vocoder 0.129B + audio VAE 0.053B. Transformer width 4096 = 32 heads x 128 (embedded config). VAE compresses 32x32 in space and 8x in time with no extra patching (Lightricks: width/height divisible by 32, frames 8k+1). Gemma 3 12B text encoder 12.19B from ComfyUI's gemma_3_12B_it.safetensors (24.38 GB BF16). ComfyUI's official text-to-video template: 1280x720, 25 fps for 5 s (121 frames), ltx-2.3-22b-dev-fp8 and gemma_3_12B_it_fp4_mixed (9.45 GB; shown here as FP8, slightly more). The template generates at half resolution and upscales the latents 2x, so the peak is usually lower than this single-pass estimate; audio tokens are not counted.",
+      "checked": "2026-12-11"
+    },
+    {
       "id": "llama31-8b",
       "name": "Llama 3.1 8B Instruct",
       "type": "llm",
@@ -510,6 +593,63 @@
       "verified": true,
       "notes": "32.76B from Hugging Face's safetensors parameter count (the model card says 32.5B; we use what's actually in the weight files). Architecture from config.json; head_dim = 5120 / 40 heads = 128. 131,072 context needs YaRN; config default is 32,768.",
       "checked": "2026-12-09"
+    },
+    {
+      "id": "qwen3-8b",
+      "name": "Qwen3 8B",
+      "type": "llm",
+      "params_b": 8.19,
+      "components": [],
+      "diffusion": null,
+      "llm": {
+        "layers": 36,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "max_context": 131072,
+        "default_context": 8192
+      },
+      "source": "https://huggingface.co/Qwen/Qwen3-8B",
+      "verified": true,
+      "notes": "8.19B from Hugging Face's safetensors parameter count. Architecture from config.json: 36 layers, 8 KV heads, head_dim 128. Native context 32,768 (config max_position_embeddings 40,960); 131,072 needs YaRN, per the model card.",
+      "checked": "2026-12-11"
+    },
+    {
+      "id": "qwen3-14b",
+      "name": "Qwen3 14B",
+      "type": "llm",
+      "params_b": 14.77,
+      "components": [],
+      "diffusion": null,
+      "llm": {
+        "layers": 40,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "max_context": 131072,
+        "default_context": 8192
+      },
+      "source": "https://huggingface.co/Qwen/Qwen3-14B",
+      "verified": true,
+      "notes": "14.77B from Hugging Face's safetensors parameter count. Architecture from config.json: 40 layers, 8 KV heads, head_dim 128. Native context 32,768 (config max_position_embeddings 40,960); 131,072 needs YaRN, per the model card.",
+      "checked": "2026-12-11"
+    },
+    {
+      "id": "qwen3-32b",
+      "name": "Qwen3 32B",
+      "type": "llm",
+      "params_b": 32.76,
+      "components": [],
+      "diffusion": null,
+      "llm": {
+        "layers": 64,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "max_context": 131072,
+        "default_context": 8192
+      },
+      "source": "https://huggingface.co/Qwen/Qwen3-32B",
+      "verified": true,
+      "notes": "32.76B from Hugging Face's safetensors parameter count. Architecture from config.json: 64 layers, 8 KV heads, head_dim 128. Native context 32,768 (config max_position_embeddings 40,960); 131,072 needs YaRN, per the model card.",
+      "checked": "2026-12-11"
     },
     {
       "id": "llama33-70b",
