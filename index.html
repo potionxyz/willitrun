@@ -6,7 +6,7 @@
   <!-- SEO: the title and description are what show up in Google results.
        Lead with what people search for ("VRAM calculator", "can my GPU run"). -->
   <title>Can My GPU Run It? VRAM Calculator for FLUX, Wan &amp; LLMs</title>
-  <meta name="description" content="Free VRAM calculator for AI models. See if FLUX.2, Wan 2.2, HunyuanVideo, Z-Image or Llama fits your GPU at FP16, FP8 or Q4, and compare GPU rental prices.">
+  <meta name="description" content="Free VRAM calculator for AI models. See if FLUX.2, Wan 2.2, LTX-2.3, Z-Image, Qwen3 or Llama fits your GPU at FP16, FP8 or Q4, and compare GPU rental prices.">
   <link rel="canonical" href="https://potionxyz.github.io/willitrun/">
   <meta name="theme-color" content="#fcfcfb">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +18,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="willitrun">
   <meta property="og:title" content="Will this AI model run on my GPU?">
-  <meta property="og:description" content="VRAM, speed and rental cost estimates for FLUX.2, Wan 2.2, HunyuanVideo 1.5, Z-Image and LLMs on 26 GPUs, from an 8 GB RTX 4060 to the H200 and RTX PRO 6000.">
+  <meta property="og:description" content="VRAM, speed and rental cost estimates for FLUX.2, Wan 2.2, LTX-2.3, HunyuanVideo 1.5, Z-Image and LLMs on 26 GPUs, from an 8 GB RTX 4060 to the H200 and RTX PRO 6000.">
   <meta property="og:url" content="https://potionxyz.github.io/willitrun/">
   <meta property="og:image" content="https://potionxyz.github.io/willitrun/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -183,7 +183,7 @@
       <p>The VRAM a model needs is roughly the sum of four parts:</p>
       <ol>
         <li><strong>Weights:</strong> parameters × bytes per parameter. FP16/BF16 uses 2 bytes, FP8 uses 1, GGUF Q8 about 1.06 and Q4 about 0.56.</li>
-        <li><strong>Extra components:</strong> text encoders (CLIP, T5-XXL, umT5, Qwen3, Mistral Small, Qwen2.5-VL) and the VAE, each at its own precision.</li>
+        <li><strong>Extra components:</strong> text encoders (CLIP, T5-XXL, umT5, Qwen3, Gemma 3, Mistral Small, Qwen2.5-VL) and the VAE, each at its own precision.</li>
         <li><strong>Working memory:</strong> the KV cache for LLMs (it grows with context length), or activations for image and video models (they grow with resolution and frame count).</li>
         <li><strong>Overhead:</strong> about 0.8 GB for the CUDA context and framework.</li>
       </ol>
